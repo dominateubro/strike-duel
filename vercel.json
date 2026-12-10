@@ -1,0 +1,1 @@
+{"rewrites":[{"source":"/api/voice","destination":"https://ballpark-duel.vercel.app/api/voice"}]}
