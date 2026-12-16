@@ -18,20 +18,23 @@ function cleanName(raw){const t=String(raw||'').replace(/[^A-Za-z' -]/g,'').repl
   const nice=t.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ');
   const key=Object.keys(NAMES).find(k=>k.toLowerCase()===nice.toLowerCase().split(' ')[0]);
   return{ok:true,name:nice,clip:key?NAMES[key]:null}}
-const get=()=>{try{const h=JSON.parse(localStorage.getItem(KEY));if(h&&(h.g==='m'||h.g==='f')&&h.t>=0&&h.t<4)return h}catch(e){}return null};
-const nameOf=()=>{const h=get();if(!h||!h.name)return null;const c=cleanName(h.name);return c.ok?c:null};
+const get=()=>{try{const h=JSON.parse(localStorage.getItem(KEY));if(h&&(h.g==='m'||h.g==='f'||h.g==='c')&&h.t>=0&&h.t<4)return h}catch(e){}return null};
+/* COACH: the last player you unlock. Beat all six Story chapters and you can take the old man onto the court yourself
+   (quick matches, practice and online; in Story Mode you are still you). */
+const coachOpen=()=>{try{const s=JSON.parse(localStorage.getItem('aceStory1'))||{},d=s.done||{};let n=0;for(let i=0;i<6;i++)if(d[i])n++;return n>=6||localStorage.getItem('aceCoachKey')==='1'}catch(e){return false}};
+const nameOf=()=>{const h=get();if(h&&h.g==='c')return{ok:true,name:'Coach',clip:null};if(!h||!h.name)return null;const c=cleanName(h.name);return c.ok?c:null};
 window.ACE_HERO={get:()=>get()||{g:'m',t:1},isSet:()=>!!get(),set(h,back){const was=get();try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){}SHEETS={};window.dispatchEvent(new Event('acehero'));
     // the painted court players were already cut out from the old sheets: reload once and come straight back
     if(USED&&(!was||was.g!==h.g||was.t!==h.t)){try{sessionStorage.setItem('aceHeroBack',back||'')}catch(e){}location.reload();return true}return false},
-  name:()=>nameOf(),cleanName,NAMES,portrait:h=>'hero_'+(h||window.ACE_HERO.get()).g+(h||window.ACE_HERO.get()).t,
+  name:()=>nameOf(),cleanName,NAMES,coachOpen,isCoach:()=>{const h=get();return!!h&&h.g==='c'},portrait:h=>{h=h||window.ACE_HERO.get();return h.g==='c'?'hoss':'hero_'+h.g+h.t},
   TONES:[['LIGHT','#f1cdb0'],['MEDIUM','#c98e62'],['BROWN','#8d5a3b'],['DARK','#5b3825']]};
 // skin targets: [lit, shadow] per tone (medium keeps the painted original)
 const TT=[[[246,214,190],[176,122,96]],null,[[164,108,72],[74,42,26]],[[112,72,50],[36,22,15]]];
 let SHEETS={},USED=false;
 function sheetFor(n,orig){const h=window.ACE_HERO.get(),k=n+h.g+h.t;if(SHEETS[k])return SHEETS[k];
-  const src=h.g==='f'?orig.replace(/ace_(p1|p1b|p1s)\b/,(m,a)=>'ace_'+a+'f'):orig;
+  const src=h.g==='c'?orig.replace(/ace_(p1|p1b|p1s)\b/,'ace_p1c'):h.g==='f'?orig.replace(/ace_(p1|p1b|p1s)\b/,(m,a)=>({p1:'ace_p1fk',p1b:'ace_p1bfk',p1s:'ace_p1sf'})[a]):orig;
   SHEETS[k]=new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.__hero=1;
-    im.onload=()=>{if(h.t===1){ok(src);return}
+    im.onload=()=>{if(h.t===1||h.g==='c'){ok(src);return}
       try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
         const d=g.getImageData(0,0,c.width,c.height),a=d.data,[lit,sh]=TT[h.t];
         for(let i=0;i<a.length;i+=4){if(a[i+3]<8)continue;const r=a[i],gg=a[i+1],b=a[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
@@ -50,7 +53,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get:D.
 
 /* ---------- the 3D player on court: body (long hair + skirt build) and skin follow your pick ---------- */
 const SK=['#f8d5ba','#d8a074','#9a6440','#5e3a26'];
-function applyFig(){try{if(typeof player==='undefined')return;const h=window.ACE_HERO.get();player.long=h.g==='f';player.skin=SK[h.t];if(h.g==='f')player.band='#ffffff'}catch(e){}}
+function applyFig(){try{if(typeof player==='undefined')return;const h=window.ACE_HERO.get();player.long=h.g==='f';player.skin=h.g==='c'?SK[1]:SK[h.t];if(h.g==='f')player.band='#ffffff'}catch(e){}}
 applyFig();setInterval(applyFig,1500);window.addEventListener('acehero',applyFig);
 
 /* ---------- the picker ---------- */
@@ -73,13 +76,14 @@ const css=document.createElement('style');css.textContent=`
 #heroPick .nmh{min-height:18px;margin-top:6px;font-weight:800;font-size:13px;color:#9fe3ff}#heroPick .nmh.bad{color:#ff8a96}
 #heroPick .go{margin-top:16px;width:100%;font:24px/1 'Luckiest Guy',Impact,sans-serif;padding:14px 8px 11px;border:3px solid #000;border-radius:12px;background:linear-gradient(180deg,#ffd23a,#ff9f1c);color:#2a1400;box-shadow:5px 6px 0 #000;cursor:pointer}
 #heroPick .tones{margin-bottom:18px}
+#heroPick .g.gc.lk{opacity:.55;background:#1a1428}#heroPick .chint{min-height:16px;margin-top:6px;font-weight:800;font-size:12px;color:#ffd23a}#heroPick.coach .tones,#heroPick.coach .nm,#heroPick.coach .nmh{opacity:.35;pointer-events:none}
 #heroPick{overflow-y:auto}
 @media (max-height:500px){#heroPick{align-items:flex-start}#heroPick h2{font-size:26px}#heroPick p{display:none}#heroPick .lbl{margin:6px 0 4px}#heroPick .g{padding:9px 8px 7px;font-size:17px}#heroPick .t{width:40px;height:40px}#heroPick .nm{margin-top:0;padding:8px 10px 6px;font-size:17px}#heroPick .go{margin-top:8px;padding:10px 8px 8px;font-size:20px}#heroPick .por{width:min(34vw,260px)}#heroPick .box{grid-template-columns:auto 1fr}}
 @media (orientation:portrait){#heroPick .box{grid-template-columns:1fr}#heroPick .por{width:min(60vw,300px);margin:0 auto}}`;
 document.head.appendChild(css);
 const P=document.createElement('div');P.id='heroPick';P.className='hide';
 P.innerHTML=`<div class="box"><div class="por"></div><div><h2>CREATE YOUR PLAYER</h2><p>This is who walks onto the Eastside courts.</p>
-  <div class="lbl">PLAYER</div><div class="row"><button class="g" data-g="m">♂ MALE</button><button class="g" data-g="f">♀ FEMALE</button></div>
+  <div class="lbl">PLAYER</div><div class="row"><button class="g" data-g="m">♂ MALE</button><button class="g" data-g="f">♀ FEMALE</button><button class="g gc" data-g="c">🧢 COACH</button></div><div class="chint"></div>
   <div class="lbl">SKIN TONE</div><div class="row tones"></div>
   <div class="lbl">YOUR NAME</div><input class="nm" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type your name"><div class="nmh"></div><button class="go">LET'S GO ▸</button></div></div>`;
 document.body.appendChild(P);['pointerdown','pointerup','click'].forEach(t=>P.addEventListener(t,e=>e.stopPropagation()));
@@ -90,13 +94,15 @@ const nm=P.querySelector('.nm'),nmh=P.querySelector('.nmh');
 function nameHint(){const v=nm.value.trim();if(!v){nmh.className='nmh';nmh.textContent='Optional. Big Dave knows 130+ names and will call yours out.';return true}
   const c=cleanName(v);nmh.className='nmh'+(c.ok?'':' bad');nmh.textContent=!c.ok?c.why:c.clip?'🎙 Big Dave will call you “'+c.name+'” out loud!':'Big Dave doesn’t have “'+c.name+'” recorded yet, so it shows on screen only.';return c.ok}
 nm.addEventListener('input',nameHint);nm.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')nm.blur()});
-function paint(){P.querySelectorAll('.g').forEach(b=>b.classList.toggle('on',b.dataset.g===cur.g));P.querySelectorAll('.t').forEach(b=>b.classList.toggle('on',+b.dataset.t===cur.t));
+function paint(){const cb=P.querySelector('.gc'),ok=coachOpen()&&backTo!=='story';cb.classList.toggle('lk',!ok);cb.textContent=ok?'🧢 COACH':'🔒 COACH';
+  P.querySelector('.chint').textContent=backTo==='story'?'Story Mode is your story: play it as yourself.':coachOpen()?(cur.g==='c'?'The old man laces them up one more time.':''):'Beat all 6 Story chapters to unlock Coach.';
+  P.classList.toggle('coach',cur.g==='c');P.querySelectorAll('.g').forEach(b=>b.classList.toggle('on',b.dataset.g===cur.g));P.querySelectorAll('.t').forEach(b=>b.classList.toggle('on',+b.dataset.t===cur.t));
   const por=P.querySelector('.por');por.style.backgroundImage=`url(${ASSET}cast/${window.ACE_HERO.portrait(cur)}.webp)`;por.style.animation='none';void por.offsetWidth;por.style.animation=''}
-P.querySelectorAll('.g').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;paint()});
+P.querySelectorAll('.g').forEach(b=>b.onclick=()=>{if(b.dataset.g==='c'&&(!coachOpen()||backTo==='story')){paint();return}cur.g=b.dataset.g;paint()});
 tones.onclick=e=>{const b=e.target.closest('.t');if(!b)return;cur.t=+b.dataset.t;paint()};
-P.querySelector('.go').onclick=()=>{if(!nameHint())return;const v=nm.value.trim();cur.name=v?cleanName(v).name:'';if(v&&window.ACE_HERO.onName)try{window.ACE_HERO.onName()}catch(e){}const f=done;done=null;if(window.ACE_HERO.set(Object.assign({},cur),backTo))return;P.classList.add('hide');f&&f()};
+P.querySelector('.go').onclick=()=>{if(cur.g!=='c'){if(!nameHint())return;cur.pg=cur.g}const v=nm.value.trim();cur.name=v?cleanName(v).name:'';if(v&&window.ACE_HERO.onName)try{window.ACE_HERO.onName()}catch(e){}const f=done;done=null;if(window.ACE_HERO.set(Object.assign({},cur),backTo))return;P.classList.add('hide');f&&f()};
 let backTo='';
-window.ACE_HERO.pick=(after,back)=>{cur=Object.assign({},window.ACE_HERO.get());nm.value=cur.name||'';nameHint();done=after;backTo=back||'';paint();P.classList.remove('hide');
+window.ACE_HERO.pick=(after,back)=>{cur=Object.assign({},window.ACE_HERO.get());if(back==='story'&&cur.g==='c')cur.g=cur.pg||'m';nm.value=cur.name||'';nameHint();done=after;backTo=back||'';paint();P.classList.remove('hide');
   // warm all eight portraits so switching is instant
   ['m','f'].forEach(g=>[0,1,2,3].forEach(t=>{const i=new Image();i.src=`${ASSET}cast/hero_${g}${t}.webp`}))};
 })();

@@ -145,6 +145,16 @@ function award(won,pts,mode){const xp=Math.round(45+pts*7+(won?70:0)+(mode==='st
   if(P.lvl>=MAXL)P.xp=Math.min(P.xp,need(MAXL));save();pill();
   setTimeout(()=>{toast(won?'+'+xp+' XP':'+'+xp+' XP',`+${drip} DRIP${won?' · WIN BONUS':''}`);cash();
     ups.forEach(([l,b,un])=>{toast('LEVEL '+l+'!',`+${b} DRIP`+(un.length?` · unlocked ${un.map(i=>i.n).join(', ')}`:''),un[0]&&un[0].id);setTimeout(fanfare,600)})},1200)}
+/* ---------- Story chapter rewards: finishing a chapter the first time pays out, plus a piece of gear from that chapter ---------- */
+const CHR=['s_red','h_snap','e_hoops','p_brow','n_rope','t_pinstripe'];
+function chapter(i){P.chap=P.chap||[];if(P.chap.includes(i))return null;P.chap.push(i);const xp=250+i*50,drip=300+i*100,it=BY[CHR[i]];
+  P.xp+=xp;P.drip+=drip;const got=it&&!P.owned.includes(it.id);if(got){P.owned.push(it.id);P.eq[it.slot]=P.eq[it.slot]||it.id}const ups=[];
+  while(P.lvl<MAXL&&P.xp>=need(P.lvl)){P.xp-=need(P.lvl);P.lvl++;const bonus=100+P.lvl*20;P.drip+=bonus;const un=unlockLvl(P.lvl);un.forEach(j=>{if(!P.owned.includes(j.id))P.owned.push(j.id)});ups.push([P.lvl,bonus,un])}
+  if(P.lvl>=MAXL)P.xp=Math.min(P.xp,need(MAXL));save();pill();
+  toast('CHAPTER '+(i+1)+' CLEARED',`+${xp} XP · +${drip} DRIP`);cash();if(it)toast(got?'NEW GEAR!':'GEAR',it.n+(got?' · yours, in the Locker':' · already yours'),it.id);
+  ups.forEach(([l,b,un])=>{toast('LEVEL '+l+'!',`+${b} DRIP`+(un.length?` · unlocked ${un.map(j=>j.n).join(', ')}`:''),un[0]&&un[0].id);setTimeout(fanfare,600)});
+  return{xp,drip,item:it&&it.n}}
+window.ACE_GEAR.chapter=chapter;
 let wasOn=false;
 setInterval(()=>{const on=!!LV.on;
   if(on&&!wasOn){// wear your top on court
@@ -152,6 +162,10 @@ setInterval(()=>{const on=!!LV.on;
   if(!on&&wasOn){const T2=LV.TS||{},won=T2.winner&&T2.winner===LV.myTeam,pts=(LV.log||[]).filter(e=>/^US /.test(e)).length;
     if(T2.done||T2.winner)award(!!won,pts,LV.botCfg&&LV.oppName?'story':'live')}
   wasOn=on},300);
+// everything else you wear goes on your 3D player too: hat, shades, chain, earrings, piercings, watch, wristband, armband, racket, shoes
+function wearAcc(){if(typeof player==='undefined')return;const a={};Object.entries(P.eq).forEach(([s,id])=>{if(s!=='top'&&BY[id])a[s]=id});
+  const sig=JSON.stringify(a);if(player.__accSig!==sig){player.__accSig=sig;player.acc=a}}
+setInterval(wearAcc,500);
 // keep the shirt on through the match (the live module sets the kit when the match starts)
 setInterval(()=>{if(LV.on&&P.eq.top&&G.court[P.eq.top]&&typeof player!=='undefined'&&player.shirt!==G.court[P.eq.top])player.shirt=G.court[P.eq.top]},1000);
 
@@ -162,7 +176,7 @@ function pill(){const b=document.getElementById('bLocker');if(b)b.querySelector(
     b.style.cssText='font-size:22px;padding:11px 10px 8px;background:linear-gradient(180deg,#ffc93a,#ff8a1c);color:#2a1400';
     b.innerHTML='👕 LOCKER & STORE<span id="gearPill"></span>';s.parentNode.insertBefore(b,s.nextSibling);b.onclick=()=>{try{audioInit()}catch(e){}open()};pill()}
   // the first time you open Story Mode you create your player
-  const prev=s.onclick;if(prev&&!s.__hero){s.__hero=1;s.onclick=function(){if(window.ACE_HERO&&!window.ACE_HERO.isSet())window.ACE_HERO.pick(()=>prev.call(s),'story');else prev.call(s)}}
+  const prev=s.onclick;if(prev&&!s.__hero){s.__hero=1;s.onclick=function(){if(window.ACE_HERO&&(!window.ACE_HERO.isSet()||(window.ACE_HERO.isCoach&&window.ACE_HERO.isCoach())))window.ACE_HERO.pick(()=>prev.call(s),'story');else prev.call(s)}}
   // coming back from the reload after a hero change
   let back='';try{back=sessionStorage.getItem('aceHeroBack')||'';sessionStorage.removeItem('aceHeroBack')}catch(e){}
   if(back==='story')setTimeout(()=>s.onclick&&s.onclick(),600);if(back==='locker')setTimeout(open,600)})();

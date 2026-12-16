@@ -18,7 +18,7 @@ const WRANK={rally:[.11,.24,.36],volley:[.09,.2,.3],serve:[.09,.2,.32]},
   WSTORY={rally:[.075,.24,.36],volley:[.062,.2,.3],serve:[.062,.2,.32]},
   WPRAC={rally:[.068,.24,.36],volley:[.056,.2,.3],serve:[.056,.2,.32]};
 const winNow=()=>LV.real?WRANK:LV.story?WSTORY:WPRAC;let WE=winNow();
-function setWin(src){for(const k in src)for(let i=0;i<3;i++)WIN[k][i]=src[k][i]}
+function setWin(src){const auto=!!LV.autoSwing;for(const k in src)for(let i=0;i<3;i++)WIN[k][i]=(auto&&i===0&&src!==W0)?-1:src[k][i]}
 let mine=false;
 // shots land inside the lines (with a margin for spin and power added later)
 const st0=shotTarget;

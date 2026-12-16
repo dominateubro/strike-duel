@@ -22,8 +22,10 @@ const assistOn=()=>{if(LV.real)return true;try{return localStorage.getItem('aceA
 /* ASSIST safety nets: if you never picked a shot, your player still puts a safe topspin ball back in play; if you toss and
    never tap again, a safe kick serve goes in instead of a fault. Your own taps always come first (these wait until late). */
 (function nets(){requestAnimationFrame(nets);if(!LV.on||LV.ctl!=='pad'||!assistOn()||game.swung)return;const ph=game.phase,left=game.T-game.time;
-  if(ph==='incoming'&&LV.inc&&left<=-.06&&!document.querySelector('#pad .b.load'))LV.swing&&LV.swing({ax:0,len:.62},{t:'topspin',pow:.25,cv:0});
-  else if(ph==='toss'&&left<=-.025)LV.swing&&LV.swing({ax:-(game.side||1)*.25,len:.45},{t:'topspin',pow:.3,cv:0})})();
+  // the safety net is only a rescue: it can never score a PERFECT (LV.autoSwing tells ease.js to cap it at GOOD)
+  const net=(a,o)=>{if(!LV.swing)return;LV.autoSwing=true;try{LV.swing(a,o)}finally{LV.autoSwing=false}};
+  if(ph==='incoming'&&LV.inc&&left<=-.1&&!document.querySelector('#pad .b.load'))net({ax:0,len:.62},{t:'topspin',pow:.25,cv:0});
+  else if(ph==='toss'&&left<=-.1)net({ax:-(game.side||1)*.25,len:.45},{t:'topspin',pow:.3,cv:0})})();
 /* the match menu gets an ASSIST switch (it only ever changes your own player) */
 (function menuSwitch(){const sh=document.getElementById('hudSheet');if(!sh){setTimeout(menuSwitch,400);return}
   new MutationObserver(()=>{const box=sh.querySelector('.box');if(!box||box.querySelector('#hsAssist'))return;const b=document.createElement('button');b.className='s';b.id='hsAssist';
