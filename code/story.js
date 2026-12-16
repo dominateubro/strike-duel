@@ -17,7 +17,7 @@ const LV=window.LIVE;if(!LV)return;
 /* ---------- the cast (art: 'me' / 'op' use the painted player portraits; the rest are noir silhouettes for now) ---------- */
 const CAST={
   YOU:{p:'you',n:'YOU',art:'me',col:'#ffd23a'},
-  HOSS:{p:'hoss',n:'COACH HOSS',sil:'cap',col:'#9fd0ff'},
+  HOSS:{p:'hoss',n:'COACH',sil:'cap',col:'#9fd0ff'},
   SUIT:{p:'suit',n:'THE GRAY SUIT',sil:'fedora',col:'#b9c2d6'},
   MORETTI:{p:'moretti',n:'VIC MORETTI',sil:'boss',col:'#ff5a5a'},
   ROSA:{p:'rosa',n:'ROSA VEGA',art:'op',col:'#ff8ad8'},
@@ -36,7 +36,7 @@ const CH=[
   ev:{i:'🃏',n:'THE VELVET CARD',d:'Black velvet, gold thread, one word: MORETTI. An invitation you only get to refuse once.'},
   intro:[['NAR','Eastside. The nets are chains, the lines are spray paint, and the only thing anybody owns out here is their serve.','rain'],
     ['HOSS','Kid. You hit like you’re mad at the ball. Good. Stay mad. Just aim it.'],
-    ['YOU','Mad doesn’t pay rent, Hoss. Rent’s due Friday.'],
+    ['YOU','Mad doesn’t pay rent, Coach. Rent’s due Friday.'],
     ['HOSS','Then win Friday. Tia Ramos runs these courts. Beat her and the cash comes to you.']],
   matches:[{opp:'TIA "TWO-STEP" RAMOS',kit:'#ff8a3d',cfg:{miss:.16,sig:.085,wide:.75,speed:.85},fmt:{sets:1,games:4},
      taunt:'Fresh meat. I’ll go easy. Kidding. I never go easy.',win:'Okay. Okay! You’re real. Rent money’s yours.',lose:'Come back when you can afford a coach that isn’t a hundred years old.',
@@ -52,7 +52,7 @@ const CH=[
     ['SUIT','Then you play for rent money. Forever.'],
     ['NAR','He leaves a card on the bench. Black velvet. One word stitched in gold: MORETTI.','rain']]},
  {t:'THE VELVET CIRCUIT',tag:'Under the old Lyric Theater',free:true,
-  ev:{i:'🔥',n:'HOSS’S BURNT RACKET',d:'Pulled from the garage ashes. The strings melted. The grip didn’t.'},
+  ev:{i:'🔥',n:'COACH’S BURNT RACKET',d:'Pulled from the garage ashes. The strings melted. The grip didn’t.'},
   intro:[['NAR','Under the old Lyric Theater, every seat is full of money, and none of it is clean.','velvet'],
     ['MORETTI','Every match on my circuit ends exactly the way I write it. The crowd bets. I collect. You smile for the cameras.'],
     ['YOU','And if I play to win?'],
@@ -72,10 +72,10 @@ const CH=[
   outro:[['NAR','You win. The room goes dead quiet. Somewhere upstairs, a lot of money just disappeared.','velvet'],
     {if:'took',then:[['MORETTI','You took my money AND my match. Nobody has ever been that stupid twice.']],
                else:[['MORETTI','Brave. Stupid, but brave. Stupid things break easy, kid.']]},
-    ['NAR','That night, Hoss’s garage burns to the ground.','fire'],
+    ['NAR','That night, Coach’s garage burns to the ground.','fire'],
     ['HOSS','(in the smoke) They missed the old man. Next time they won’t. ...Kid, I’m proud of you. Don’t tell anybody.']]},
  {t:'THE QUEEN OF VELVET',tag:'The champion has a secret',free:true,
-  ev:{i:'📱',n:'THE PHOTO',d:'Hoss, tied to a chair. A harbor crane in the window: Warehouse 9 on the old docks.'},
+  ev:{i:'📱',n:'THE PHOTO',d:'Coach, tied to a chair. A harbor crane in the window: Warehouse 9 on the old docks.'},
   intro:[['ROSA','So you’re the kid who wouldn’t take the dive. Half this town wants to buy you a drink. The other half wants you in the river.','velvet'],
     {if:'took',then:[['ROSA','And you took his envelope first? You’re either the bravest player on this circuit or the dumbest.'],['YOU','Still working that out.']]},
     ['YOU','Which half are you?'],
@@ -92,7 +92,7 @@ const CH=[
      taunt:'I’m not letting you win. If you want it, take it.',win:'You actually beat me. You don’t know what you just did.',lose:'Sorry. I can’t afford to lose either.',
      txt:{from:'UNKNOWN NUMBER',start:'Rosa wins tonight. You know why.',up:'Think about the old man.',down:'Good boy.',mp:'Last warning.',bad:'Silk sends his regards.'}}],
   outro:[['ROSA','You actually beat me. You don’t know what you just did.','velvet'],
-    ['NAR','Your phone buzzes. A photo. Hoss, tied to a chair in a dark warehouse.','dark'],
+    ['NAR','Your phone buzzes. A photo. Coach, tied to a chair in a dark warehouse.','dark'],
     ['MORETTI','One more match, kid. The big one. This time you lose. Or the old man does.'],
     {q:'Moretti is waiting on the line. What do you tell him?',choice:[['"I’LL LOSE."','YOU','...Fine. I’ll lose. Just don’t touch him. (Buy time. Find the warehouse.)','lie'],
              ['"COME AND GET ME."','YOU','You want me? Come get me yourself. Leave the old man out of it.','defy']]},
@@ -102,7 +102,7 @@ const CH=[
   cliff:true},
  {t:'BAD CALLS',tag:'Every call is bought',
   ev:{i:'📼',n:'SILK’S TAPE',d:'Twenty-three bought calls in two matches, frame by frame, with his watch hand in every shot.'},
-  intro:[['ROSA','Hoss is alive. Warehouse 9, on the docks. They’re keeping him as insurance. And Silk is calling every match you play from now on.','dark'],
+  intro:[['ROSA','Coach is alive. Warehouse 9, on the docks. They’re keeping him as insurance. And Silk is calling every match you play from now on.','dark'],
     {if:'defy',then:[['ROSA','You told Moretti to come get you? He doubled the men on the warehouse. Thanks for that.']],
                 else:[['ROSA','Moretti thinks you’re going to fold. Good. Let him think that.']]},
     ['ROSA','So we stop playing their game. You win anyway, and I get proof. A camera in your headband. Every bad call, on tape.'],
@@ -116,7 +116,7 @@ const CH=[
      taunt:'Moretti says you’re done after tonight. I just get to do it in public.',win:'You’re a dead man walking and you just took my match. Respect.',lose:'Bye, Eastside.',
      txt:{from:'HOSS',start:'(smuggled phone) Kid. Whatever they say, DON’T LOSE FOR ME.',up:'That’s my player.',down:'You’re thinking about me. Stop it. Think about the ball.',mp:'Do it.',bad:'Silk always did have soft hands.'}}],
   outro:[['NAR','The tape is ugly. Twenty-three bought calls in two matches. Enough to bury Silk, and Moretti with him.','dark'],
-    ['ROSA','Who gets it? Hand it to me and I trade it for my brother’s freedom and Hoss’s. Or we go big and let the whole city see it.'],
+    ['ROSA','Who gets it? Hand it to me and I trade it for my brother’s freedom and Coach’s. Or we go big and let the whole city see it.'],
     {q:'Rosa holds out her hand for the tape. Who gets it?',choice:[['GIVE IT TO ROSA','YOU','It’s your brother. You decide what it’s worth.','rosa'],
              ['SEND IT TO A REPORTER','YOU','No more deals. Everybody sees it. Tonight.','press']]},
     {if:'press',then:[['NAR','By morning the headline is everywhere: IS THE VELVET CIRCUIT RIGGED?','street'],['MORETTI','(screaming down the phone) Who gave them the TAPE?!']],
@@ -148,7 +148,7 @@ const CH=[
     ['YOU','Hey, Silk. Wave to the internet.']],
   matches:[{opp:'MILA "THE MACHINE" VOLKOV',kit:'#e8ff3a',cfg:{miss:.035,sig:.046,wide:1.25,speed:1.15},fmt:{sets:2,games:6},rig:.1,
      taunt:'I have played four hundred matches. I lost none. I do not intend to start with you.',win:'...Interesting. I would like a rematch. A real one.',lose:'As expected.',
-     txt:{from:'ROSA',start:'Stream’s at 40,000. Hoss is watching from somewhere. Make it count.',up:'60,000 watching. Chat is going insane.',down:'She’s a machine. Machines don’t adapt. You do.',mp:'Everybody’s watching. Close it out.',opmp:'Not like this. FIGHT.',bad:'Silk just stole one on a live stream. 80,000 people saw it.'}}],
+     txt:{from:'ROSA',start:'Stream’s at 40,000. Coach is watching from somewhere. Make it count.',up:'60,000 watching. Chat is going insane.',down:'She’s a machine. Machines don’t adapt. You do.',mp:'Everybody’s watching. Close it out.',opmp:'Not like this. FIGHT.',bad:'Silk just stole one on a live stream. 80,000 people saw it.'}}],
   outro:[['NAR','Match point. The ball clips the line. Silk opens his mouth to call it out, and looks up at the camera.','velvet'],
     ['SILK','...In. The ball is in. Game, set, and match.'],
     ['NAR','Sirens upstairs. The Velvet Circuit empties in four minutes flat. Moretti doesn’t make it to the car.','fire'],
@@ -314,7 +314,7 @@ const BG={rain:'linear-gradient(180deg,#0b1424,#05070d)',street:'linear-gradient
 const ASSET=window.ACE_ASSET!=null?window.ACE_ASSET:'https://cdn.jsdelivr.net/gh/dominateubro/strike-duel@ace-art/';
 const RIG={"hoss":[0.3506,0.3877,0.2344,0.1562],"moretti":[0.374,0.3994,0.2344,0.1562],"suit":[0.374,0.5342,0.2344,0.1562],"rosa":[0.3389,0.4922,0.2344,0.1562],"you":[0.3682,0.5381,0.2344,0.1562],"mila":[0.3594,0.5,0.2344,0.1562],"rva":[0.376,0.4502,0.2344,0.1562],"rvb":[0.3779,0.4736,0.2344,0.1562],"silk":[0.3604,0.4375,0.2344,0.1562]};
 // the line → clip map and each clip's loudness track travel with the clips
-let VM={lines:{},env:{}};fetch(ASSET+'vo/map.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.lines)VM=j}).catch(()=>{});
+let VM={lines:{},env:{}};fetch(ASSET+'vo2/map.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.lines)VM=j}).catch(()=>{});
 const RIVP={"TIA \"TWO-STEP\" RAMOS":"rva","DEE \"HAMMER\" KOWALSKI":"rvb","VALENTINA \"VIPER\" CRUZ":"rva","NADIA \"ICE\" PETROVA":"rvb","LENA \"SWITCHBLADE\" ORTIZ":"rva","ROSA VEGA":"rosa","BRANKA \"THE WALL\" HOLT":"rvb","CARMEN \"LOWBALL\" REYES":"rva","\"SAINT\" SOFIA MARCHETTI":"rvb","THE MORETTI TWIN":"rva","MILA \"THE MACHINE\" VOLKOV":"mila"};
 const MENACE=/^(MORETTI|SUIT|SILK)$/;
 const SLAM=/burns|tied to a chair|river|break easy|nobody walks|TO BE CONTINUED|Sirens|bought calls|OUT\.|Out\.|handcuffs|disappeared|gun|dead quiet/i;
@@ -428,7 +428,7 @@ let au=null,raf=0,line=null;
 function stopVoice(){if(au){try{au.pause()}catch(e){}au.onended=null;au=null}}
 function speak(text,ch,bubTxt,cur){stopVoice();const clip=VM.lines[text],env=clip?VM.env[clip]:null;
   const L=line={text,ch,bubTxt,cur,env,t0:performance.now(),dur:Math.max(900,text.length*34),done:false,m:0,shown:0};
-  if(clip&&!muted){const a=new Audio(ASSET+'vo/'+clip+'.mp3');a.preload='auto';au=a;
+  if(clip&&!muted){const a=new Audio(ASSET+'vo2/'+clip+'.mp3');a.preload='auto';au=a;
     a.onloadedmetadata=()=>{if(line===L&&isFinite(a.duration))L.dur=a.duration*1000};
     a.onended=()=>{if(au===a)au=null};
     // if the clip never arrives the line still plays out with typed text and a simulated mouth
@@ -598,7 +598,7 @@ function endingScreen(){const E=flag('press')?ENDINGS.press:ENDINGS.rosa;
   res.firstChild.innerHTML=`<div class="end">ENDING ${flag('press')?'1':'2'} OF 2</div><h2 class="w">${E.t}</h2><p>${E.d}</p><p style="font-size:13px">${notes.join('<br>')}</p>
     <p style="font-size:12px;color:#ff8a96">Replay chapter 4 and choose differently to see the other ending.</p><button class="go" id="rsHub">CASE CLOSED ▸</button>`;
   res.classList.remove('hide');res.querySelector('#rsHub').onclick=()=>{res.classList.add('hide');openHub();showEv(CH.length-1,true)}}
-function payScreen(fromCliff){res.firstChild.innerHTML=`${fromCliff?'<h2 class="l">TO BE CONTINUED</h2><p>Hoss is in Warehouse 9. Moretti wants the final thrown.</p>':''}
+function payScreen(fromCliff){res.firstChild.innerHTML=`${fromCliff?'<h2 class="l">TO BE CONTINUED</h2><p>Coach is in Warehouse 9. Moretti wants the final thrown.</p>':''}
   <div class="stPay"><h3>🔒 THE FULL STORY</h3><p>Chapters 4–6: BAD CALLS · THE DEBT · THE MACHINE.<br>Your choices so far carry over. Two endings.</p>
   <button class="go" style="width:100%;background:#8a5cff;color:#fff" disabled>UNLOCKS WITH THE FULL GAME</button></div><button class="no" id="rsHub" style="margin-top:10px">STORY MENU</button>`;
   res.classList.remove('hide');res.querySelector('#rsHub').onclick=()=>{res.classList.add('hide');openHub()}}
