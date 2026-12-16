@@ -38,10 +38,10 @@ const CH=[
     ['HOSS','Kid. You hit like you’re mad at the ball. Good. Stay mad. Just aim it.'],
     ['YOU','Mad doesn’t pay rent, Coach. Rent’s due Friday.'],
     ['HOSS','Then win Friday. Tia Ramos runs these courts. Beat her and the cash comes to you.']],
-  matches:[{opp:'TIA "TWO-STEP" RAMOS',kit:'#ff8a3d',cfg:{miss:.16,sig:.085,wide:.75,speed:.85},fmt:{sets:1,games:4},
+  matches:[{opp:'TIA "TWO-STEP" RAMOS',kit:'#ff8a3d',cfg:{miss:.16,sig:.085,wide:.75,speed:.85},fmt:{sets:1,games:2,short:1},
      taunt:'Fresh meat. I’ll go easy. Kidding. I never go easy.',win:'Okay. Okay! You’re real. Rent money’s yours.',lose:'Come back when you can afford a coach that isn’t a hundred years old.',
      txt:{from:'HOSS',start:'Feet first, then racket. Breathe.',up:'THAT’S the swing. Keep it.',down:'Stop admiring your shots. Move.',mp:'One point. Don’t think. Swing.'}},
-    {opp:'DEE "HAMMER" KOWALSKI',kit:'#e04848',cfg:{miss:.13,sig:.08,wide:.85,speed:.9},fmt:{sets:1,games:4},
+    {opp:'DEE "HAMMER" KOWALSKI',kit:'#e04848',cfg:{miss:.13,sig:.08,wide:.85,speed:.9},fmt:{sets:1,games:2,short:1},
      before:[['NAR','A black sedan idles by the fence. Engine running. Windows down an inch.','street'],
        ['SUIT','Nice wrist, kid. Mr. Moretti likes nice wrists.'],
        ['HOSS','Don’t look at the car. Whatever they offer you, it costs more than it pays.']],
@@ -57,10 +57,10 @@ const CH=[
     ['MORETTI','Every match on my circuit ends exactly the way I write it. The crowd bets. I collect. You smile for the cameras.'],
     ['YOU','And if I play to win?'],
     ['MORETTI','Then you find out how fast a career can end.']],
-  matches:[{opp:'VALENTINA "VIPER" CRUZ',kit:'#2fbf71',cfg:{miss:.1,sig:.07,wide:.95,speed:.95},fmt:{sets:1,games:6},
+  matches:[{opp:'VALENTINA "VIPER" CRUZ',kit:'#2fbf71',cfg:{miss:.1,sig:.07,wide:.95,speed:.95},fmt:{sets:1,games:3,short:1},
      taunt:'First night under the theater? Cute. Don’t cry on my court.',win:'Hm. Moretti’s going to want to meet you. That’s not a compliment.',lose:'Welcome to the Velvet, rookie. Bottom of the card.',
      txt:{from:'HOSS',start:'Velvet courts play fast. Shorter backswing.',up:'They’re whispering about you up in the boxes.',down:'She’s baiting you wide. Stay home.',mp:'Close the door.'}},
-    {opp:'NADIA "ICE" PETROVA',kit:'#9ad8ff',cfg:{miss:.09,sig:.068,wide:1,speed:1},fmt:{sets:1,games:6},
+    {opp:'NADIA "ICE" PETROVA',kit:'#9ad8ff',cfg:{miss:.09,sig:.068,wide:1,speed:1},fmt:{sets:1,games:3,short:1},
      before:[['SUIT','Next match you lose. Straight games. The line’s already set, kid.','velvet'],
        ['NAR','He sets a thick envelope on your bag. It doesn’t close all the way.'],
        ['HOSS','I took that deal in ’98. Threw a final for Moretti. Haven’t held my head up since.'],
@@ -81,12 +81,12 @@ const CH=[
     ['YOU','Which half are you?'],
     ['ROSA','The half that’s been losing on purpose for three years. My brother owes Moretti. I play how they tell me, or he pays.'],
     ['ROSA','Tomorrow they told me to beat you. Badly. Don’t make it easy.']],
-  matches:[{opp:'LENA "SWITCHBLADE" ORTIZ',kit:'#ffb81c',cfg:{miss:.08,sig:.065,wide:1.05,speed:1},fmt:{sets:1,games:6},rig:.07,
+  matches:[{opp:'LENA "SWITCHBLADE" ORTIZ',kit:'#ffb81c',cfg:{miss:.08,sig:.065,wide:1.05,speed:1},fmt:{sets:1,games:3,short:1},rig:.07,
      before:[['NAR','A new man in the umpire’s chair. Headset. Gold watch. He never looks at the lines.','velvet'],
        ['SILK','Players ready. Let’s keep this... predictable.']],
      taunt:'Silk’s in the chair tonight. Do the math, Eastside.',win:'You beat me AND the chair? Okay. Now I’m scared for you.',lose:'Told you. The chair always wins.',
      txt:{from:'ROSA',start:'Watch Silk’s hand. He touches his watch before a bad call.',up:'Keep it wide of the line. He can’t steal what isn’t close.',down:'Don’t argue with him. Win bigger.',mp:'Hit it so far in he can’t call it out.',bad:'There it is. The watch.'}},
-    {opp:'ROSA VEGA',kit:'#7b5cff',cfg:{miss:.06,sig:.058,wide:1.15,speed:1.05},fmt:{sets:1,games:6},rig:.07,
+    {opp:'ROSA VEGA',kit:'#7b5cff',cfg:{miss:.06,sig:.058,wide:1.15,speed:1.05},fmt:{sets:1,games:3,short:1},rig:.07,
      before:[['SILK','Out.'],['YOU','That was a foot in!'],['SILK','I call what I’m paid to see. Play on.'],
        ['ROSA','Welcome to the Circuit. Now beat me anyway.']],
      taunt:'I’m not letting you win. If you want it, take it.',win:'You actually beat me. You don’t know what you just did.',lose:'Sorry. I can’t afford to lose either.',
@@ -108,10 +108,10 @@ const CH=[
     ['ROSA','So we stop playing their game. You win anyway, and I get proof. A camera in your headband. Every bad call, on tape.'],
     ['YOU','And if they find it?'],
     ['ROSA','Then we both find out what the river feels like.']],
-  matches:[{opp:'BRANKA "THE WALL" HOLT',kit:'#3aa0ff',cfg:{miss:.07,sig:.06,wide:1.1,speed:1.05},fmt:{sets:1,games:6},rig:.12,
+  matches:[{opp:'BRANKA "THE WALL" HOLT',kit:'#3aa0ff',cfg:{miss:.07,sig:.06,wide:1.1,speed:1.05},fmt:{sets:1,games:3,short:1},rig:.12,
      taunt:'Nothing gets past me. Not balls. Not rookies.',win:'...Huh. Something got past me.',lose:'Brick wall, kid. Brick. Wall.',
      txt:{from:'ROSA',start:'Camera’s rolling. Look natural.',up:'Silk is sweating. I can see it from here.',down:'Breathe. The tape’s what matters.',mp:'Finish her. I’ve got everything I need.',bad:'Got that one. Clear as day.'}},
-    {opp:'CARMEN "LOWBALL" REYES',kit:'#ff6fb5',cfg:{miss:.06,sig:.057,wide:1.15,speed:1.08},fmt:{sets:1,games:6},rig:.14,
+    {opp:'CARMEN "LOWBALL" REYES',kit:'#ff6fb5',cfg:{miss:.06,sig:.057,wide:1.15,speed:1.08},fmt:{sets:1,games:3,short:1},rig:.14,
      before:[['SILK','Fault. And out. And... out again. My, my, you’re having a terrible night.','velvet'],['YOU','Smile for the camera, Silk.']],
      taunt:'Moretti says you’re done after tonight. I just get to do it in public.',win:'You’re living on borrowed time and you just took my match. Respect.',lose:'Bye, Eastside.',
      txt:{from:'HOSS',start:'(smuggled phone) Kid. Whatever they say, DON’T LOSE FOR ME.',up:'That’s my player.',down:'You’re thinking about me. Stop it. Think about the ball.',mp:'Do it.',bad:'Silk always did have soft hands.'}}],
@@ -129,10 +129,10 @@ const CH=[
                  else:[['ROSA','I offered Moretti the tape. He laughed and doubled the debt. So now we do it your way.']]},
     ['HOSS','(phone, crackling) Kid... don’t you dare lose for me. Either of you.'],
     ['YOU','Nobody’s losing on purpose ever again.']],
-  matches:[{opp:'"SAINT" SOFIA MARCHETTI',kit:'#ffd23a',cfg:{miss:.05,sig:.053,wide:1.2,speed:1.1},fmt:{sets:1,games:6},rig:.12,
+  matches:[{opp:'"SAINT" SOFIA MARCHETTI',kit:'#ffd23a',cfg:{miss:.05,sig:.053,wide:1.2,speed:1.1},fmt:{sets:1,games:3,short:1},rig:.12,
      taunt:'They call me Saint because I’ve never lost. Not once. Pray, Eastside.',win:'...I don’t understand. I don’t LOSE.',lose:'Amen.',
      txt:{from:'ROSA',start:'While she’s on court, I’m in Moretti’s office.',up:'Found a safe. Keep her busy.',down:'Slow it down. I need more time.',mp:'GOT IT. Finish her.',bad:'Silk again. Ignore him. Win.'}},
-    {opp:'THE MORETTI TWIN',kit:'#101830',cfg:{miss:.045,sig:.05,wide:1.2,speed:1.12},fmt:{sets:1,games:6},rig:.15,
+    {opp:'THE MORETTI TWIN',kit:'#101830',cfg:{miss:.045,sig:.05,wide:1.2,speed:1.12},fmt:{sets:1,games:3,short:1},rig:.15,
      before:[['MORETTI','My niece. She has never lost a match. She has never been allowed to.','velvet']],
      taunt:'My uncle owns this building. And the umpire. And you, after tonight.',win:'(very quietly) ...Uncle is going to be so angry.',lose:'Family business.',
      txt:{from:'UNKNOWN NUMBER',start:'You don’t beat family.',up:'Mr. M is standing up in his box. That’s never good.',down:'Smart.',mp:'Think VERY carefully.',bad:'The chair belongs to the family.'}}],
@@ -146,7 +146,7 @@ const CH=[
     {if:'press',then:[['ROSA','Every news van in the city is parked outside. The ledger goes live with the stream.']],
                  else:[['ROSA','The stream is live. Forty thousand people watching. The tape and the ledger go up the second you win.']]},
     ['YOU','Hey, Silk. Wave to the internet.']],
-  matches:[{opp:'MILA "THE MACHINE" VOLKOV',kit:'#e8ff3a',cfg:{miss:.035,sig:.046,wide:1.25,speed:1.15},fmt:{sets:2,games:6},rig:.1,
+  matches:[{opp:'MILA "THE MACHINE" VOLKOV',kit:'#e8ff3a',cfg:{miss:.035,sig:.046,wide:1.25,speed:1.15},fmt:{sets:1,games:4,short:1},rig:.1,
      taunt:'I have played four hundred matches. I lost none. I do not intend to start with you.',win:'...Interesting. I would like a rematch. A real one.',lose:'As expected.',
      txt:{from:'ROSA',start:'Stream’s at 40,000. Coach is watching from somewhere. Make it count.',up:'60,000 watching. Chat is going insane.',down:'She’s a machine. Machines don’t adapt. You do.',mp:'Everybody’s watching. Close it out.',opmp:'Not like this. FIGHT.',bad:'Silk just stole one on a live stream. 80,000 people saw it.'}}],
   outro:[['NAR','Match point. The ball clips the line. Silk opens his mouth to call it out, and looks up at the camera.','velvet'],
@@ -209,6 +209,28 @@ const BEATS={
   down:[['RIVAL','Machines do not get tired. You do.']],
   close:[['HOSS','(phone) You played to win, kid. Now finish it.'],['YOU','For Coach. For Rosa. For every match they ever bought.']]}
 };
+/* ===== ASK BEFORE YOU PLAY =====
+   At the start of every chapter you can ask about the people and the story before the first match. Each question opens
+   a short voiced scene; ask as many as you like, or tap LET'S PLAY. Questions you've asked drop off the list. */
+const ASK=[
+ [['Coach, why do you even care?',[['HOSS','Forty years I’ve watched kids with real swings quit because rent came first. You’re not quitting on my watch.'],['HOSS','Besides. Somebody’s gotta carry my bag.']]],
+  ['Who runs these courts?',[['NAR','Tia Ramos runs the Eastside courts. Winner takes the pot. Loser buys the tape for the nets.','rain'],['HOSS','She dances around the baseline like it’s a ballroom. Make her run instead.']]],
+  ['What’s that car by the fence?',[['NAR','A black sedan, tinted windows. Parked by the fence three Fridays straight.','street'],['HOSS','Moretti money. Whatever they’re shopping for, it ain’t tennis lessons.']]]],
+ [['Who is Vic Moretti?',[['HOSS','Vic Moretti owns half the docks and every bookie on the East Side. The tennis is just how he washes the money.'],['HOSS','He never raises his voice. He doesn’t need to.']]],
+  ['Coach, what happened in ’98?',[['HOSS','The ’98 city final. I was up a set and a break. Then a man in a gray suit sat down next to my mother.'],['HOSS','I lost in straight sets. She never knew why.']]],
+  ['How does the fix work?',[['SUIT','Simple, kid. The crowd bets on the favorite. The favorite trips. We collect on the long shot.','velvet'],['SUIT','Everybody wins. Except the people who bet.']]]],
+ [['Why does Rosa lose on purpose?',[['ROSA','My brother Danny borrowed forty grand from Moretti for a restaurant. The restaurant burned. The debt didn’t.'],['ROSA','Every match I throw takes a little off. At this rate he’s free when I’m sixty.']]],
+  ['Who is the Gray Suit?',[['ROSA','Nobody knows his real name. He collects the money and delivers the messages.'],['ROSA','If he’s smiling at you, start running.']]],
+  ['Can I trust Rosa?',[['HOSS','Trust is expensive around here, kid. But she warned you before the match. Moretti’s people don’t do that.'],['HOSS','Keep her close. Keep your eyes open.']]]],
+ [['Who is Silk?',[['ROSA','Benny Silk. Used to call matches on the pro tour, until they caught him taking money in Miami.'],['ROSA','Moretti gave him a chair and a headset. He’s been calling it crooked ever since.']]],
+  ['What’s in Silk’s headset?',[['ROSA','Moretti’s bookie, live. Every time the odds swing, Silk hears it in his ear and makes the call.'],['ROSA','We record that, and we’ve got them both.']]],
+  ['Where are they keeping Coach?',[['ROSA','Warehouse 9, down on the docks. Two guards at night, four in the day.','dark'],['ROSA','He’s alive. Moretti needs him alive, as long as you’re still playing.']]]],
+ [['What’s in the ledger?',[['ROSA','Every match Moretti ever fixed. Who bet, who lost, who got paid.'],['ROSA','It’s all in his handwriting. Juries love handwriting.']]],
+  ['Who is the Moretti Twin?',[['NAR','Moretti’s niece. Raised on his private court since she was six. She has never played a match she was allowed to lose.','velvet'],['NAR','Nobody ever asked her if she wanted to play at all.']]],
+  ['Is Coach okay?',[['HOSS','I’m fine, kid. The food’s terrible and the guard snores. Go win your match.']]]],
+ [['Who is Mila Volkov?',[['NAR','Four hundred matches. Zero losses. Moretti bought her contract when she was sixteen.','velvet'],['NAR','Some say she’s never lost. Others say she’s never been allowed to try.']]],
+  ['What’s the plan for the final?',[['ROSA','You win. The stream goes live. The ledger and the tape hit every phone in the city at once.'],['ROSA','After that, Moretti can’t buy his way out.']]],
+  ['What if I lose?',[['HOSS','Then you lose honest, get up, and play the next one. That’s all tennis ever was, kid.']]]]];
 
 /* ---------- saved progress (chapters done, the choices you made, evidence found) ---------- */
 const KEY='aceStory1';
@@ -443,6 +465,8 @@ const scss=document.createElement('style');scss.textContent=`
 @keyframes pnSlam{from{transform:scale(1.35) rotate(var(--rt,0deg));opacity:0}60%{transform:scale(.97)}to{transform:none;opacity:1}}
 #stScene .choice{position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(760px,92vw);z-index:5;display:flex;gap:10px;flex-wrap:wrap;margin:0}
 #stScene .choice:empty{display:none}
+#stScene .choice button.q{background:#1c2b63!important;color:#fff!important;font-size:15px!important;min-width:calc(50% - 10px);animation-delay:0s!important}
+#stScene .choice button.go{min-width:calc(50% - 10px);background:#ffd23a!important;color:#1b1b2a!important;border-color:#fff!important}
 #stScene .choice small{animation:stBlink .7s infinite alternate}
 #stScene .vol{position:absolute;top:max(10px,env(safe-area-inset-top));right:112px;z-index:6;font:14px/1 sans-serif;background:rgba(0,0,0,.6);color:#fff;border:2px solid #fff;border-radius:9px;padding:6px 9px;cursor:pointer}
 #stScene .skip{z-index:6!important}#stScene .chap{z-index:6!important}#stScene .tap{z-index:6!important}
@@ -476,7 +500,7 @@ const SFX={
 /* voices + lip-sync */
 let au=null,raf=0,line=null;
 function stopVoice(){if(au){try{au.pause()}catch(e){}au.onended=null;au=null}}
-function speak(text,ch,bubTxt,cur,who){stopVoice();let clip=VM.lines[text];
+function speak(text,ch,bubTxt,cur,who){stopVoice();try{window.ACE_VOICE&&ACE_VOICE.hush()}catch(e){}let clip=VM.lines[text];
   // a female hero speaks your lines in her own voice (youf_NN mirrors you_NN)
   if(clip&&who==='YOU'&&HERO().g==='f'&&/^you_/.test(clip)&&VM.env['youf_'+clip.slice(4)])clip='youf_'+clip.slice(4);
   const env=clip?VM.env[clip]:null;
@@ -536,6 +560,18 @@ function step(){
   stopVoice();line=null;choiceBox.innerHTML='';scene.classList.remove('chz');
   if(qi>=Q.length){scene.classList.add('hide');cmx.innerHTML='';const f=onDone;onDone=null;f&&f();return}
   const it=Q[qi];
+  if(it.ask){// ask before you play: every question opens a short scene, then comes back here until you're ready
+    const left=it.ask.filter(a=>!it.used[a[0]]);
+    if(!left.length){qi++;step();return}
+    scene.classList.add('chz');const p=newPanel('');mkChar(p,castOf('YOU'),'l',false);
+    const bub=document.createElement('div');bub.className='sb sl think';bub.innerHTML=`<b style="--c:#2fa0ff">YOU · BEFORE THE MATCH</b><span></span>`;p.appendChild(bub);
+    bub.querySelector('span').textContent=Object.keys(it.used).length?'Anything else?':'Got a minute before the match. Ask about something?';
+    choiceBox.insertAdjacentHTML('beforeend','<small>TAP A QUESTION TO LEARN MORE · OR JUST PLAY</small>');
+    left.forEach(([lab,lines])=>{const b=document.createElement('button');b.className='q';b.textContent='❓ '+lab;b.onclick=e=>{e.stopPropagation();it.used[lab]=1;
+      Q.splice(qi+1,0,...lines.map(l=>l.slice()),it);qi++;SFX.whoosh();step()};choiceBox.appendChild(b)});
+    const go=document.createElement('button');go.className='go';go.textContent="LET'S PLAY ▸";go.onclick=e=>{e.stopPropagation();
+      // jump past any later copy of this menu
+      qi++;while(qi<Q.length&&Q[qi]===it)qi++;SFX.whoosh();step()};choiceBox.appendChild(go);return}
   if(it.choice){// you, thinking it over, while your heart pounds
     scene.classList.add('chz');const p=newPanel('threat');const ch=mkChar(p,castOf('YOU'),'l',true);
     const bub=document.createElement('div');bub.className='sb sl think';bub.innerHTML=`<b style="--c:#7a5cff">YOU · THINKING</b><span></span>`;p.appendChild(bub);
@@ -566,10 +602,10 @@ function step(){
   if(dram)hit();else SFX.pop();
   if(menace&&/MORETTI/.test(who))setTimeout(SFX.beat,300);
   speak(text,ch,bub.querySelector('span'),bub.querySelector('.cur'),who)}
-scene.addEventListener('click',e=>{if(e.target.closest('.choice')||e.target.closest('.skip')||e.target.closest('.vol'))return;if(Q[qi]&&Q[qi].choice)return;
+scene.addEventListener('click',e=>{if(e.target.closest('.choice')||e.target.closest('.skip')||e.target.closest('.vol'))return;if(Q[qi]&&(Q[qi].choice||Q[qi].ask))return;
   if(line&&!line.done){finishLine();return}qi++;step()});
 scene.querySelector('.skip').onclick=e=>{e.stopPropagation();stopVoice();line=null;
-  for(let i=qi;i<Q.length;i++){while(Q[i]&&Q[i].if){const b=Q[i];Q.splice(i,1,...((flag(b.if)?b.then:b.else)||[]))}if(Q[i]&&Q[i].choice){qi=i;step();return}}
+  for(let i=qi;i<Q.length;i++){while(Q[i]&&Q[i].if){const b=Q[i];Q.splice(i,1,...((flag(b.if)?b.then:b.else)||[]))}if(Q[i]&&(Q[i].choice||(Q[i].ask&&i>qi))){qi=i;step();return}}
   qi=Q.length;step()};
 
 window.__aceScene=playScene;
@@ -597,7 +633,7 @@ function beatTick(){requestAnimationFrame(beatTick);
   const gm=gamesPlayed(T,me,op),gameEnded=gm!==bt.gm;bt.gm=gm;bt.low=Math.max(bt.low,T.g[op]-T.g[me]);
   if(gameEnded&&bt.low>=2&&T.g[me]>=T.g[op]&&!bt.fired.comeback){bt.fired.comeback=1;setTimeout(()=>booth('x:comeback'),1300)}
   const B=BEATS[curM.opp];if(!B||bt.n>=2||game.phase!=='post')return;
-  const f=curM.fmt||{games:6},half=Math.max(2,Math.ceil((f.games||6)*(f.sets>1?1.2:.75)));
+  const f=curM.fmt||{games:6},half=(f.games||6)<=3&&!(f.sets>1)?1:Math.max(2,Math.ceil((f.games||6)*(f.sets>1?1.2:.75)));
   const mp=LV.peek&&(LV.peek(me)==='match'||LV.peek(op)==='match');
   let at=null;
   if(B.close&&!bt.fired.close&&mp)at='close';
@@ -612,11 +648,18 @@ requestAnimationFrame(beatTick);
 /* ---------- the broadcast booth's story lines: Big Dave introduces every rival, both of them react to Silk ---------- */
 const BTXT={"intro:TIA \"TWO-STEP\" RAMOS": ["BIG DAVE", "Live from the Eastside public courts! In this corner, the queen of the chain-link nets, Tia Two-Step Ramos! And the kid nobody saw coming!"], "intro:DEE \"HAMMER\" KOWALSKI": ["BIG DAVE", "Dee The Hammer Kowalski, folks! Biggest serve on the Eastside, and there's a very expensive car parked by the fence tonight."], "intro:VALENTINA \"VIPER\" CRUZ": ["BIG DAVE", "Welcome to the Velvet Circuit, under the old Lyric Theater! First up for our rookie: Valentina The Viper Cruz!"], "intro:NADIA \"ICE\" PETROVA": ["BIG DAVE", "Nadia Ice Petrova takes the court. Folks, I'm told the betting line on this one is... very specific."], "intro:LENA \"SWITCHBLADE\" ORTIZ": ["BIG DAVE", "Lena Switchblade Ortiz! And look who's in the umpire chair tonight. Silk. Oh boy."], "intro:ROSA VEGA": ["BIG DAVE", "The Queen of the Velvet herself! Rosa Vega has never lost on this court! Ever!"], "intro:BRANKA \"THE WALL\" HOLT": ["BIG DAVE", "They call her The Wall! Branka Holt has never met a ball she couldn't send back!"], "intro:CARMEN \"LOWBALL\" REYES": ["BIG DAVE", "Carmen Lowball Reyes, folks. And the chair has been... generous to her lately."], "intro:\"SAINT\" SOFIA MARCHETTI": ["BIG DAVE", "Undefeated. Unbothered. Saint Sofia Marchetti! Somebody say a prayer for the kid."], "intro:THE MORETTI TWIN": ["BIG DAVE", "Ladies and gentlemen... the Moretti Twin. Family business, they say. I'm just going to call the match."], "intro:MILA \"THE MACHINE\" VOLKOV": ["BIG DAVE", "The final! Four hundred matches, zero losses! Mila The Machine Volkov! And forty thousand people watching the stream!"], "bad:0": ["BIG DAVE", "Another call from Silk that only Silk could see!"], "bad:2": ["BIG DAVE", "Out?! Folks, that ball had chalk on it!"], "x:back": ["BIG DAVE", "And we're back! What a moment, folks. This kid is not going quietly!"], "x:comeback": ["BIG DAVE", "Look at this comeback! The Eastside kid will NOT go away!"], "skipbad:1": ["SKIP", "I'd ask for a replay, but I think the replay's on Moretti's payroll too."], "skipbad:3": ["SKIP", "Fantastic eyesight on that umpire. Fantastic. Truly."], "x:streak": ["SKIP", "That's three points in a row. Somebody check the kid for batteries."]};let boothAu=null,boothT=0;
 function booth(key){const clip=VM.booth&&VM.booth[key],t=BTXT[key];if(!t||!scene.classList.contains('hide'))return;
-  if(boothAu&&!boothAu.paused&&RN()<boothT)return;
+  const AV=window.ACE_VOICE;
+  // one voice at a time: wait a moment for whoever has the mic, or skip this line
+  if(AV&&AV.busy()){const w=AV.until-RN();if(!booth.__w&&w>0&&w<3000){booth.__w=1;setTimeout(()=>{booth.__w=0;booth(key)},w+200)}return}
+  if(boothAu&&!boothAu.paused)return;
   const cap=document.getElementById('booth');
   if(cap){cap.className=t[0]==='SKIP'?'col on':'on';cap.querySelector('i').textContent='\u{1F399} '+t[0];cap.querySelector('span').textContent=t[1];
     clearTimeout(cap.__t);cap.__t=setTimeout(()=>cap.className='',Math.max(3500,t[1].length*70))}
-  if(clip&&!muted){const a=new Audio(ASSET+'vo2/'+clip+'.mp3');a.volume=.95;boothAu=a;boothT=RN()+8000;a.play().catch(()=>{})}}
+  const est=Math.max(2500,t[1].length*62);if(AV)AV.hold(est);
+  if(clip&&!muted){const a=new Audio(ASSET+'vo2/'+clip+'.mp3');a.volume=.95;boothAu=a;boothT=RN()+8000;
+    a.onloadedmetadata=()=>{if(AV&&isFinite(a.duration)){AV.until=RN()+a.duration*1000+300}};
+    a.onended=()=>{if(AV)AV.until=Math.min(AV.until,RN()+250)};a.play().catch(()=>{})}}
+if(window.ACE_VOICE)ACE_VOICE.hushers.push(()=>{if(boothAu){try{boothAu.pause()}catch(e){}boothAu=null}});
 (function vsHook(){const V=document.getElementById('lvV');if(!V){setTimeout(vsHook,400);return}let last=null;
   new MutationObserver(()=>{if(V.classList.contains('hide')){last=null;return}if(!LV.oppName||!LV.botCfg||last===LV.oppName)return;last=LV.oppName;
     setTimeout(()=>booth('intro:'+LV.oppName),450)}).observe(V,{attributes:true,attributeFilter:['class']})})();
@@ -663,7 +706,8 @@ function openHub(){SV=norm(load());renderHub();hub.classList.remove('hide')}
 /* ---------- a chapter: intro, then each rival (their scene and trash talk), then the outro ---------- */
 let cur=null;
 const label=i=>'CHAPTER '+(i+1)+' · '+CH[i].t;
-function startChapter(i){hub.classList.add('hide');cur={i,m:0};curM=CH[i].matches[0];playScene(CH[i].intro,label(i),()=>nextMatch())}
+function startChapter(i){hub.classList.add('hide');cur={i,m:0};curM=CH[i].matches[0];
+  const ask=typeof ASK!=='undefined'&&ASK[i]?[{ask:ASK[i],used:{}}]:[];playScene(CH[i].intro.concat(ask),label(i),()=>nextMatch())}
 function nextMatch(){const c=CH[cur.i],m=c.matches[cur.m];if(!m){return endChapter()}curM=m;
   playScene((m.before||[]).concat(m.taunt?[['RIVAL',m.taunt]]:[]),label(cur.i),()=>runMatch(m))}
 function runMatch(m){try{audioInit()}catch(e){}curM=m;
