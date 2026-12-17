@@ -13,10 +13,13 @@ const mv0=moveTo,NETLIM=NET-.9;
 let ana=null;
 (function hook(){const dp=document.querySelector('#pad .dp');if(!dp){setTimeout(hook,300);return}let id=null;
   const upd=e=>{const r=dp.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5,l=Math.hypot(dx,dy);
-    if(l<.06){ana={x:0,z:0};return}let a=Math.atan2(-dy,dx);const q=Math.round(a/(Math.PI/4))*(Math.PI/4);if(Math.abs(a-q)<.2)a=q;
-    const m=Math.min(1,Math.max(.35,(l-.06)/.3));ana={x:Math.cos(a)*m,z:Math.sin(a)*m}};
+    // D-pad feel (Virtua Tennis): 8 clean directions at full running speed, and a direction sticks until the thumb
+    // is clearly past the boundary, so runs don't wobble between "left" and "up-left"
+    if(l<.1){ana={x:0,z:0};oct=null;return}const Q=Math.PI/4,a=Math.atan2(-dy,dx);let o=Math.round(a/Q);
+    if(oct!==null){let d=a-oct*Q;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<Q*.5+.16)o=oct}
+    oct=((o%8)+8)%8;ana={x:Math.cos(oct*Q),z:Math.sin(oct*Q)}};let oct=null;
   dp.addEventListener('pointerdown',e=>{id=e.pointerId;upd(e)});dp.addEventListener('pointermove',e=>{if(e.pointerId===id)upd(e)});
-  const end=e=>{if(e.pointerId===id){id=null;ana=null}};dp.addEventListener('pointerup',end);dp.addEventListener('pointercancel',end)})();
+  const end=e=>{if(e.pointerId===id){id=null;ana=null;oct=null}};dp.addEventListener('pointerup',end);dp.addEventListener('pointercancel',end)})();
 // ranked (coin) matches: everyone plays with the same settings, so ASSIST is locked on for both players there
 const assistOn=()=>{if(LV.real)return true;try{return localStorage.getItem('aceAssist')!=='off'}catch(e){return true}};LV.assistOn=assistOn;
 /* ASSIST safety nets: if you never picked a shot, your player still puts a safe topspin ball back in play; if you toss and
@@ -45,13 +48,19 @@ moveTo=function(o,sp,dt){
     const ph=game.phase,go=!(ph==='post'||ph==='serveReady'||ph==='toss');tvx=go?sx*sp:0;tvz=go?sz*sp:0;
     // ASSIST (on by default): with your thumb off the pad your player runs to the ball by himself, to the forehand or
     // backhand spot, whichever is closer, and walks back to the middle of the baseline after each shot. The pad always wins.
-    if(go&&!sx&&!sz&&assistOn()){let T=null,k=1;
+    // VIRTUA-TENNIS STYLE: once you've pressed a shot button for the incoming ball, your player runs to the hitting
+    // spot on his own and the D-pad only aims the shot. Get your button in early and you're set up in time.
+    const charging=go&&window.PADCH&&ph==='incoming'&&LV.inc&&!game.swung;
+    if(charging){const E=LV.inc.E,f={x:E.x-.55,z:E.z-.4},bk={x:E.x+.55,z:E.z-.4},T=Math.hypot(f.x-o.x,f.z-o.z)<=Math.hypot(bk.x-o.x,bk.z-o.z)+.8?f:bk;
+      const dx=T.x-o.x,dz=clamp(T.z,-4.5,NETLIM)-o.z,d=Math.hypot(dx,dz),want=Math.min(sp,d*9);tvx=d>.03?dx/d*want:0;tvz=d>.03?dz/d*want:0}
+    else if(go&&!sx&&!sz&&assistOn()){let T=null,k=1;
       if(ph==='incoming'&&LV.inc&&!game.swung){const E=LV.inc.E,f={x:E.x-.55,z:E.z-.4},b={x:E.x+.55,z:E.z-.4};
         T=Math.hypot(f.x-o.x,f.z-o.z)<=Math.hypot(b.x-o.x,b.z-o.z)+.8?f:b}
       else if(ph==='outgoing'||ph==='watch'||ph==='wait'){T={x:-.5,z:o.z>3?o.z:-.6};k=.55}
       if(T){const dx=T.x-o.x,dz=clamp(T.z,-4.5,NETLIM)-o.z,d=Math.hypot(dx,dz),want=Math.min(sp*k,d*6);if(d>.04){tvx=dx/d*want;tvz=dz/d*want}}}
     // speeding up, braking, and a sharp plant-and-push when reversing direction
-    const acc=tvx*v.x+tvz*v.z<-.5?26:Math.hypot(tvx,tvz)>Math.hypot(v.x,v.z)?13:20;v.x+=(tvx-v.x)*e(acc);v.z+=(tvz-v.z)*e(acc);
+    // crisp arcade footwork: near-instant start, quick stop, hard plant when you reverse (Virtua Tennis feel)
+    const acc=tvx*v.x+tvz*v.z<-.5?60:Math.hypot(tvx,tvz)>Math.hypot(v.x,v.z)?34:46;v.x+=(tvx-v.x)*e(acc);v.z+=(tvz-v.z)*e(acc);
     o.x=clamp(o.x+v.x*dt,-7.6,7.6);o.z=clamp(o.z+v.z*dt,-4.5,NETLIM)}
   else{
     const dx=o.tx-o.x,dz=tz-o.z,dist=Math.hypot(dx,dz);let want=Math.min(sp,dist*7);if(dist<.03)want=0;
