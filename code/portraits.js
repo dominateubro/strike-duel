@@ -51,7 +51,8 @@ const HPC={};let hpOn=null;
 function heroPor(){const H=window.ACE_HERO;if(!H||!H.isSet||!H.isSet())return false;let k;try{k=H.portrait()}catch(e){return false}
   const im=HPC[k];if(!im){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{HPC[k]=i};i.onerror=()=>{HPC[k]=-1};HPC[k]=0;i.src=(window.ACE_ASSET!=null?window.ACE_ASSET:'')+'cast/'+k+'.webp';return false}
   if(im===-1)return false;if(im===0)return true;if(hpOn===k)return true;hpOn=k;kitKey.me=null;
-  const g=pL.querySelector('canvas').getContext('2d');g.clearRect(0,0,240,240);g.drawImage(im,im.naturalWidth*.18,im.naturalHeight*.12,im.naturalWidth*.64,im.naturalWidth*.64,0,0,240,240);
+  // a wider crop that keeps the hair (ponytail, curls, braids), so you can tell at a glance it's your player
+  const g=pL.querySelector('canvas').getContext('2d');g.clearRect(0,0,240,240);g.drawImage(im,im.naturalWidth*.06,0,im.naturalWidth*.88,im.naturalWidth*.88,0,0,240,240);
   const vg=g.createRadialGradient(120,110,70,120,120,170);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,10,40,.55)');g.fillStyle=vg;g.fillRect(0,0,240,240);return true}
 
 /* Story Mode: the rival's own painted portrait (the same face as her scenes and her player on court) */
