@@ -21,7 +21,7 @@ const css=document.createElement('style');css.textContent=`
 body.porOn #lvS{left:calc(max(8px,env(safe-area-inset-left)) + 84px)!important;width:min(232px,calc(100% - 270px))!important}
 body.porOn #lvC{left:calc(max(8px,env(safe-area-inset-left)) + 84px)!important}
 body.porOn #booth{left:calc(max(8px,env(safe-area-inset-left)) + 326px)!important;right:calc(max(8px,env(safe-area-inset-right)) + 192px)!important}
-@media (orientation:portrait){.acePor{width:58px}.acePor b{font-size:9px}body.porOn #lvS{left:calc(max(8px,env(safe-area-inset-left)) + 66px)!important;width:calc(100% - 140px)!important}
+@media (orientation:portrait){.acePor{width:58px}.acePor b{font-size:9px}body.porOn #lvS{left:calc(max(8px,env(safe-area-inset-left)) + 66px)!important;width:calc(100% - 196px)!important}
   body.porOn #lvC{left:calc(max(8px,env(safe-area-inset-left)) + 66px)!important}.acePor.r{right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 54px)}
   body.porOn #booth{left:8px!important;right:8px!important}}
 @media (max-height:460px){.acePor{width:66px}}

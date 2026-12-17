@@ -301,3 +301,9 @@ buildBG=function(){
 };
 load();loadPhotos();if(W)buildBG();
 })();
+/* the chair umpire in the signature arena: the painted official (the same man as on the back wall) sits up in the chair */
+(function(){if(typeof drawUmpire!=='function')return;const du0=drawUmpire;
+  drawUmpire=function(g){du0(g);try{const A=window.ACE_ARENA,im=A&&STAD&&STAD.aceWT&&A.crew&&A.crew[STAD.aceNight?'n':'d'].judge;if(!im||!im.naturalWidth)return;
+    const x0=-7.9,z0=NET,b=P(x0,z0,1.3),t=P(x0,z0,2.85),h=b.y-t.y,w=h*im.naturalWidth/im.naturalHeight;
+    // cover the drawn stand-in, then the painted official
+    g.drawImage(im,b.x-w/2,t.y,w,h)}catch(e){}}})();

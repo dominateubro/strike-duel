@@ -168,7 +168,9 @@ const bcss=document.createElement('style');bcss.textContent=`
 #booth i{flex:0 0 auto;font:15px/1 'Luckiest Guy',Impact,sans-serif;font-style:normal;padding:6px 8px 4px;border-radius:8px;color:#1b1b2a;background:#ffd23a;white-space:nowrap}
 #booth.col i{background:#7fe3ff}
 @media (max-height:460px){#booth{font-size:11.5px}#booth i{font-size:13px}}
-@media (orientation:portrait){#booth{left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 112px)}}
+@media (orientation:portrait){#booth{left:8px;right:8px;top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 232px);transform:translateY(40%);opacity:0;transition:transform .3s,opacity .3s}#booth.on{transform:translateY(0);opacity:1}}
+/* landscape phones: the call sits low, between the D-pad and the shot buttons, so it never covers the rival or the far court */
+@media (orientation:landscape){#booth{top:auto;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 4px);left:calc(max(8px,env(safe-area-inset-left)) + 200px);right:calc(max(8px,env(safe-area-inset-right)) + 200px);max-width:460px;transform:translateY(160%)}#booth.on{transform:translateY(0)}}
 `;document.head.appendChild(bcss);
 const cap=document.createElement('div');cap.id='booth';cap.innerHTML='<i></i><span></span>';document.body.appendChild(cap);
 let capT=0,busy=0,lastTalk=0;
