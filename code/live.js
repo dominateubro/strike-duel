@@ -178,7 +178,7 @@ function applyPoint(w,why,at){if(!LV.on||game.phase==='post')return;
   if(mine){SFX.cheer&&SFX.cheer();game.cheer=1.2}else{SFX.groan&&SFX.groan()}
   if(r==='match'){banner(mine?'YOU WIN!':'MATCH LOST',mine?'#ffe14a':'#ff8a5c',52,why||'');later(2.6,()=>endMatch(false));return}
   scoreCall(mine,why,r);
-  later(Math.max(.3,at+(r==='set'?2.6:r==='game'?1.7:1.2)-game.time),startPoint)}
+  later(Math.max(.3,at+(r==='set'?2.3:r==='game'?1.45:.9)-game.time),startPoint)}// snappier turnaround between points
 /* quick TV-style score call under the scoreboard: the match keeps flowing, no big banner between points */
 let callT=null;
 function scoreCall(mine,why,r){const el=$L('lvC');const me=LV.myTeam,op=other(me);
@@ -226,6 +226,7 @@ function lvSwing(aim,so){
   const sh=mkShot(kind,a,q,dt,sty,kind==='serve'?game.side:1,C,LV.inc);sh.t0=game.time;Object.assign(sh,assign(sh,LV.myTeam));
   send(sh);LV.inc=null;
   if(q==='PERFECT'){SFX.perfect();ball.fire=true;try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}else SFX.hit();
+  try{window.ACE_FX&&ACE_FX.hit(q,sh.ty)}catch(e){}
   const qc={PERFECT:'#35d07f',GOOD:'#ffe14a',EARLY:'#ff9f1c',LATE:'#ff9f1c'}[q];
   popWorld(C.x,C.z,C.h+1.6,q==='PERFECT'?'PERFECT!':q,qc,q==='PERFECT'?26:19);
   popWorld(C.x,C.z,C.h+2.6,(kind==='volley'?'VOLLEY · ':'')+sh.shotLab+(sh.ty==='flat'?' · '+sh.kmh+' KM/H':''),'#7fe3ff',17);
@@ -453,7 +454,7 @@ function Bot(p){const B={id:p.id,team:p.team,role:p.role,x:0,z:BASEZ,tx:0,tz:BAS
         const aim={ax:-sd*(Math.random()<.5?0:(.5+Math.random()*.5)),len:.35+Math.random()*.4},r=Math.random(),sty=r<.5?{t:'flat',pow:second?.2:Math.random()*.8,cv:0}:r<.8?{t:'topspin',pow:.3,cv:0}:{t:'slice',pow:.2,cv:-sd*.8};
         const sh=mkShot('serve',aim,q,dt,sty,sd,{x:B.x-.3,z:-.4,h:3.2},null);sh.t0=ST();Object.assign(sh,assign(sh,B.team),{n});toAll(sh);setTimeout(home,400);
         if(!sh.inn)setTimeout(()=>{if(TS.n!==n||!LV.on)return;if(!second){toAll({k:'fault',lab:sh.lab,n});setTimeout(()=>{if(TS.n===n&&LV.on){B.x=B.tx=sd*.9;B.z=B.tz=BASEZ;B.serve(true)}},300)}
-          else toAll({k:'pt',w:other(B.team),why:'DOUBLE FAULT',at:ST(),n})},sh.dur*1000+60)},APEX*1000)},second?900:1100)};
+          else toAll({k:'pt',w:other(B.team),why:'DOUBLE FAULT',at:ST(),n})},sh.dur*1000+60)},APEX*1000)},second?650:780)};
   return B}
 $L('lvBot').onclick=()=>{closeRoom();seeking=false;off=0;LV.real=false;LV.host=true;
   const n=need(),R=[{id:myId,team:'A',role:LV.mode==='2v2'?LV.role:'base',name:myName}];

@@ -47,4 +47,10 @@ function hook(){const S=document.getElementById('lvS');if(!S){setTimeout(hook,50
   setInterval(()=>{const f=document.getElementById('hudFmt'),LV=window.LIVE||{};if(!f)return;
     const t=LV.story?'STORY · LIVE':LV.real||LV.room?'ONLINE · LIVE':LV.mode==='2v2'?'DOUBLES · LIVE':'LIVE';if(f.textContent!==t)f.textContent=t},800)}
 hook();
+/* hit feel: a PERFECT gives a quick flash and a tiny camera kick, a big flat drive a small kick (game feel, like Virtua Tennis) */
+const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 60%,rgba(255,255,230,.55),rgba(255,255,230,0) 60%);transition:opacity .22s';document.body.appendChild(fl);
+let kickT=0;function kick(px,ms){const c=document.getElementById('c');if(!c)return;const t0=performance.now();cancelAnimationFrame(kickT);
+  const step=()=>{const k=1-(performance.now()-t0)/ms;if(k<=0){c.style.transform='';return}c.style.transform=`translate(${(Math.random()-.5)*2*px*k}px,${(Math.random()-.5)*2*px*k}px)`;kickT=requestAnimationFrame(step)};step()}
+window.ACE_FX={hit(q,ty){if(q==='PERFECT'){fl.style.transition='none';fl.style.opacity='1';requestAnimationFrame(()=>{fl.style.transition='opacity .25s';fl.style.opacity='0'});kick(4,160)}
+  else if(ty==='flat')kick(2,110)}};
 })();
