@@ -21,7 +21,9 @@ let ana=null;
 const assistOn=()=>{if(LV.real)return true;try{return localStorage.getItem('aceAssist')!=='off'}catch(e){return true}};LV.assistOn=assistOn;
 /* ASSIST safety nets: if you never picked a shot, your player still puts a safe topspin ball back in play; if you toss and
    never tap again, a safe kick serve goes in instead of a fault. Your own taps always come first (these wait until late). */
-(function nets(){requestAnimationFrame(nets);if(!LV.on||LV.ctl!=='pad'||!assistOn()||game.swung)return;const ph=game.phase,left=game.T-game.time;
+// players must swing themselves: the auto-rescue swing only runs for testers who switch AUTO-PLAY on (tester.js)
+const autoPlay=()=>{try{return!!(window.ACE_TESTER&&window.ACE_TESTER.on()&&localStorage.getItem('aceTesterAuto')==='on')}catch(e){return false}};
+(function nets(){requestAnimationFrame(nets);if(!LV.on||LV.ctl!=='pad'||!autoPlay()||game.swung)return;const ph=game.phase,left=game.T-game.time;
   // the safety net is only a rescue: it can never score a PERFECT (LV.autoSwing tells ease.js to cap it at GOOD)
   const net=(a,o)=>{if(!LV.swing)return;LV.autoSwing=true;try{LV.swing(a,o)}finally{LV.autoSwing=false}};
   if(ph==='incoming'&&LV.inc&&left<=-.1&&!document.querySelector('#pad .b.load'))net({ax:0,len:.62},{t:'topspin',pow:.25,cv:0});

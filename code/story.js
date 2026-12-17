@@ -248,8 +248,8 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){re
 const norm=s=>{s.done=s.done||{};s.at=s.at||{};s.flags=s.flags||{};return s};
 let SV=norm(load());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
-const unlockedAll=()=>/[?&#]unlock\b/.test(location.href)||SV.full;
-const open=i=>i===0||!!SV.done[i-1];
+const unlockedAll=()=>/[?&#]unlock\b/.test(location.href)||SV.full||!!(window.ACE_TESTER&&window.ACE_TESTER.on());
+const open=i=>i===0||!!SV.done[i-1]||!!(window.ACE_TESTER&&window.ACE_TESTER.on());
 const locked=i=>!CH[i].free&&!unlockedAll();
 const flag=f=>!!SV.flags[f];
 

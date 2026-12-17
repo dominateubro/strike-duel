@@ -298,6 +298,8 @@ function endMatch(forf){
   try{send({k:'bye'})}catch(_){}closeRoom();
   try{LV.onEnd&&LV.onEnd(won,forf)}catch(_){}}// story mode takes it from here when it started the match
 function forfeit(team,why){if(TS.done)return;TS.done=true;TS.winner=other(team);endMatch(why)}
+// tester tools: end the match on the spot (story testing)
+LV.skipMatch=win=>{if(TS.done||!LV.on)return;TS.done=true;game.phase='done';game.swung=true;ball.vis=false;TS.winner=win?LV.myTeam:other(LV.myTeam);endMatch('skipped by tester')};
 
 /* ---------- screens ---------- */
 const $L=id=>document.getElementById(id);

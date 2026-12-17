@@ -10,6 +10,8 @@ const A=(window.ACE_ASSET!=null?window.ACE_ASSET:''),url=n=>A?A+'art/ace/'+n+'.w
 const IM={};let want=null;
 function load(k,n){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{i.aceNight=k==='night';i.aceWT=.739;IM[k]=i;if(want===k)apply(k,true)};i.onerror=()=>console.warn('arena',n);i.src=url(n)}
 load('day','arena_day');load('night','arena_night');
+/* the arena crew (ball kids and the line judge) cut from the same painting, for the court-side spots */
+const crew={d:{},n:{}};['d','n'].forEach(v=>['kidL','kidR','judge'].forEach(k=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{if(typeof buildBG==='function'&&typeof W!=='undefined'&&W&&STAD&&STAD.aceWT)buildBG()};i.src=url('crew_'+k+'_'+v);crew[v][k]=i}));
 const STORY_NIGHT=[false,true,true,true,true,false];
 function pick(){const LV=window.LIVE||{};
   if(LV.story){const ch=window.ACE_STORY_CH;return STORY_NIGHT[ch|0]?'night':'day'}
@@ -28,5 +30,5 @@ window.setTheme=setTheme=function(k){const LV=window.LIVE||{};
   const get=()=>{try{return localStorage.getItem('aceCourt')||'mix'}catch(e){return'mix'}};const paint=()=>b.textContent=lab[get()]||lab.mix;paint();
   b.onclick=()=>{const n=order[(order.indexOf(get())+1)%3];try{localStorage.setItem('aceCourt',n)}catch(e){}paint()};
   l.parentNode.insertBefore(b,l.nextSibling)})();
-window.ACE_ARENA={pick,images:IM};
+window.ACE_ARENA={pick,images:IM,crew};
 })();

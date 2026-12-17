@@ -148,11 +148,17 @@ function finishFloor(g,wb,k,r){
   [-1,1].forEach(s=>{poly(g,[[s*9.4,-8],[s*9.4,WALLZ],[s*8.4,WALLZ],[s*8.4,-8]],'rgba(0,0,30,.14)');poly(g,[[s*8.4,-8],[s*8.4,WALLZ],[s*7.9,WALLZ],[s*7.9,-8]],'rgba(0,0,30,.06)')});
   sideStands(g,k);
   // officials and the umpire chair sit on top of the real floor
-  drawMini(g,-7.6,L+2.6,'#1d2a55','sit');drawMini(g,7.6,L+2.6,'#1d2a55','sit');
   // ball kids: navy polos in the signature arena (they match the painted crew on the back wall), green elsewhere
   const kid=STAD&&STAD.aceWT?'#22305e':'#2fbf71';
-  drawMini(g,-7.0,NET+.9,kid,'crouch');drawMini(g,7.0,NET+.9,kid,'crouch');
-  drawMini(g,-5.2,L+5.2,kid,'stand');drawMini(g,5.2,L+5.2,kid,'stand');
+  // in the signature arena the crew are the painted people from the stadium art, facing the court and the camera
+  const crew=(x,z,col,mode)=>{const A=window.ACE_ARENA,C=A&&STAD&&STAD.aceWT&&A.crew&&A.crew[STAD.aceNight?'n':'d'],im=C&&C[mode==='sit'?'judge':(x<0?'kidL':'kidR')];
+    if(!im||!im.complete||!im.naturalWidth){drawMini(g,x,z,col,mode);return}
+    const b=P(x,z,0),h=(mode==='sit'?1.5:1.45)*b.s,w=h*im.naturalWidth/im.naturalHeight;
+    g.fillStyle='rgba(10,20,50,.28)';g.beginPath();g.ellipse(b.x,b.y,w*.42,h*.07,0,0,7);g.fill();
+    g.drawImage(im,b.x-w/2,b.y-h*.985,w,h)};
+  crew(-7.6,L+2.6,'#1d2a55','sit');crew(7.6,L+2.6,'#1d2a55','sit');
+  crew(-7.0,NET+.9,kid,'crouch');crew(7.0,NET+.9,kid,'crouch');
+  crew(-5.2,L+5.2,kid,'stand');crew(5.2,L+5.2,kid,'stand');
   drawUmpire(g);
   if(TH.night){const pl=g.createRadialGradient(W/2,P(0,L*.5).y,10,W/2,P(0,L*.5).y,Math.max(W,H)*.65);pl.addColorStop(0,'rgba(255,250,220,.1)');pl.addColorStop(1,'rgba(0,0,30,.3)');g.fillStyle=pl;g.fillRect(0,wb,W,H-wb)}
   const lg=g.createLinearGradient(0,0,W,H);lg.addColorStop(0,TH.night?'rgba(120,150,255,.05)':'rgba(255,236,190,.12)');lg.addColorStop(.5,'rgba(255,240,210,0)');lg.addColorStop(1,'rgba(0,0,40,.1)');g.fillStyle=lg;g.fillRect(0,0,W,H);
