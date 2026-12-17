@@ -101,16 +101,24 @@ function showAim(on){// feeds the game's own aim marker while a swing is loaded
 /* ---------- buttons: tap to get ready, the swing happens at contact ---------- */
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 let queued=null;// the shot you are ready for: {k, t}
-const styOf=(k,p)=>{const t=BTN[k].t;return t==='lob'?{t,pow:0,cv:0}:t==='slice'?{t,pow:.2,cv:st.x>.3?-.8:st.x<-.3?.8:(Math.random()<.5?-.6:.6)}:t==='topspin'?{t,pow:p*.6,cv:0}:{t:'flat',pow:p,cv:0}};
+// Circle (slice) with Down held = DROP SHOT
+const styOf=(k,p)=>{const t=BTN[k].t;if(t==='slice'&&st.y<-.3&&game.phase!=='toss')return{t:'drop',pow:0,cv:0};return t==='lob'?{t,pow:0,cv:0}:t==='slice'?{t,pow:.2,cv:st.x>.3?-.8:st.x<-.3?.8:(Math.random()<.5?-.6:.6)}:t==='topspin'?{t,pow:p*.6,cv:0}:{t:'flat',pow:p,cv:0}};
 function mark(){pad.querySelectorAll('.b').forEach(e=>e.classList.toggle('load',!!queued&&e.dataset.k===queued.k))}
 function press(k){if(!LV.on||LV.ctl!=='pad')return;pad.querySelector('.'+k).classList.add('down');buzz(8);
   const ph=game.phase;
-  if(ph==='serveReady'){LV.toss&&LV.toss();return}                                   // serve: tap to toss...
+  if(ph==='serveReady'){LV.toss&&LV.toss();serveHold={k,t:performance.now()};return}  // serve: press to toss (hold for the power meter)...
   if(ph==='toss'&&!game.swung){LV.swing&&LV.swing(aimNow(),styOf(k,.55));return}       // ...tap again at the top
   if(ph==='post'||ph==='fault')return;
   // rally: get ready. A second button just changes the shot; the preparation time keeps counting
   queued={k,t:queued?queued.t:performance.now()};mark()}
-function release(k){const el=pad.querySelector('.'+k);el&&el.classList.remove('down')}
+/* SERVE POWER METER (Virtua Tennis style): press and HOLD to toss, the meter fills as the ball rises, let go to hit.
+   Let go right at the top = full power and a PERFECT serve; early = softer; too late = fault. A quick tap still works
+   the old way (tap to toss, tap again at the top). */
+let serveHold=null;const serveFrac=()=>serveHold?clamp((performance.now()-serveHold.t)/(APEXMS()),0,1.15):0;
+function APEXMS(){return 550}
+function release(k){const el=pad.querySelector('.'+k);el&&el.classList.remove('down');
+  if(serveHold&&serveHold.k===k){const held=performance.now()-serveHold.t,f=serveFrac();serveHold=null;
+    if(held>160&&game.phase==='toss'&&!game.swung&&LV.on){const p=Math.min(1,f);LV.swing&&LV.swing(aimNow(),styOf(k,.8*Math.pow(p,1.3)));pw.classList.remove('on')}}}
 function fireQueued(){const q=queued;queued=null;mark();pw.classList.remove('on');showAim(false);
   const prep=(performance.now()-q.t)/1000,p=clamp((prep-.15)/.55,0,1);
   LV.swing&&LV.swing(aimNow(),styOf(q.k,p))}
@@ -128,12 +136,14 @@ function frame(){requestAnimationFrame(frame);
   // glow = "your move": the ball is coming and you are not ready yet, or it is your serve
   fb.classList.toggle('ready',ph==='serveReady'||(ph==='toss'&&!game.swung)||(ph==='incoming'&&!game.swung&&!queued));
   if(queued&&(ph==='post'||ph==='serveReady'||ph==='toss'||ph==='fault')){queued=null;mark()}// a new point or your own serve clears it
+  if(serveHold&&ph==='toss'&&!game.swung){const f=serveFrac();pw.classList.add('on');pwi.style.width=Math.round(Math.min(1,f)*100)+'%';pw.classList.toggle('hot',f>.9&&f<=1.08)}
+  else if(serveHold&&ph!=='toss'){serveHold=null}
   if(queued){const prep=(performance.now()-queued.t)/1000;pw.classList.add('on');pwi.style.width=Math.round(clamp((prep-.15)/.55,0,1)*100)+'%';
     if(ph==='incoming'&&!game.swung){showAim(true);window.PADCH=1;
       // ready early = clean contact right on time; a rushed tap (under .3 s before contact) swings a little late
       const lag=prep+Math.max(0,left)<.3?.07:0;if(left<=-lag+.008)fireQueued()}
     else{showAim(false);window.PADCH=0}}
-  else{pw.classList.remove('on');window.PADCH=0}}
+  else if(!serveHold){pw.classList.remove('on');window.PADCH=0}}
 requestAnimationFrame(frame);
 
 /* ---------- controls screen for head-to-head, with the CONTROLLER / SWIPE choice ---------- */
@@ -169,16 +179,17 @@ function fillHelp(){const two=helpMode==='live2',info=helpMode==='liveinfo';
   <div class="seg"><button data-c="pad" class="${LV.ctl==='pad'?'on':''}">🎮 CONTROLLER</button><button data-c="swipe" class="${LV.ctl==='swipe'?'on':''}">👆 SWIPE</button></div>
   ${LV.ctl==='pad'?`<div class="grid">
    <div class="card"><h4>HOLD YOUR PHONE SIDEWAYS</h4>
-    <div class="r"><i>✚</i><span><b>D-PAD</b> (left thumb) moves you. Get to the ball yourself.</span></div>
-    <div class="r"><i style="color:#ffd23a">👆</i><span><b>TAP</b> a button to get ready. You swing by yourself when the ball arrives.</span></div>
+    <div class="r"><i>✚</i><span><b>D-PAD</b> (left thumb) moves you.</span></div>
+    <div class="r"><i style="color:#ffd23a">👆</i><span><b>PRESS A SHOT EARLY</b> and you run to the ball by yourself, then swing on time. The D-pad aims.</span></div>
     <div class="r"><i style="color:#ff9f1c">⏱</i><span>Tap early = cleaner, harder shot. A last-second tap is rushed.</span></div>
     <div class="r"><i>↔</i><span>Aim with the D-pad as the ball arrives: ◀ ▶ sides, ▲ deep, ▼ short.</span></div></div>
    <div class="card"><h4>FACE BUTTONS · SWING TYPES</h4>
     <div class="r"><i style="color:#4aa8ff">✕</i><span><b>FLAT / POWER</b> · fastest ball</span></div>
     <div class="r"><i style="color:#ff6fd0">□</i><span><b>TOPSPIN</b> · dips in, kicks up high</span></div>
-    <div class="r"><i style="color:#ff4d5e">○</i><span><b>SLICE</b> · stays low and bends</span></div>
+    <div class="r"><i style="color:#ff4d5e">○</i><span><b>SLICE</b> · stays low and bends · <b>○ + ▼ = DROP SHOT</b></span></div>
     <div class="r"><i style="color:#35d07f">△</i><span><b>LOB</b> · high and deep, over the net player</span></div>
-    <div class="r"><i>🎾</i><span><b>SERVE:</b> tap to toss, tap again at the top.</span></div></div>
+    <div class="r"><i>🎾</i><span><b>SERVE:</b> HOLD a button to toss and fill the power meter, LET GO at the top for a full-power serve.</span></div>
+    <div class="r"><i>💥</i><span>Lobs at you become <b>SMASHES</b>. Ball just out of reach? Press anyway and you <b>DIVE</b> for it.</span></div></div>
   </div><div class="sub note" style="margin:8px 0 0">PS5 controller: Story Mode only. Live and practice use these on-screen controls so everyone is even.</div>`:
   `<div class="grid"><div class="card"><h4>SWIPE</h4>
     <div class="r"><i>👇</i><span><b>HOLD</b> anywhere to load, <b>SWIPE UP</b> and let go to swing.</span></div>

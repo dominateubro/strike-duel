@@ -35,6 +35,7 @@ const css=document.createElement('style');css.id='aceHudCss';css.textContent=`
 #pad .dp .nub{background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.75),rgba(200,215,255,.35) 60%,rgba(255,255,255,.15))!important;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 #pad .b{background:radial-gradient(circle at 40% 28%,rgba(80,92,170,.92),rgba(22,28,70,.94) 70%)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.35),0 5px 12px rgba(0,0,0,.4)!important}
 #pad .b.down{background:radial-gradient(circle at 40% 28%,rgba(110,124,210,.95),rgba(30,38,90,.95) 70%)!important;box-shadow:0 0 18px var(--c),inset 0 -1px 0 rgba(0,0,0,.4)!important}
+#pad .pw.hot{box-shadow:0 0 12px #ffd23a,0 0 4px #fff}
 #booth{background:linear-gradient(180deg,rgba(18,26,70,.92),rgba(7,11,36,.94))!important;border:0!important;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 0 4px rgba(4,6,20,.55),0 8px 20px rgba(0,0,0,.45)!important}
 `;document.head.appendChild(css);
 /* header strip + score pops */

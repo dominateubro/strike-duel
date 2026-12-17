@@ -104,6 +104,10 @@ function mkShot(kind,aim,q,dt,sty,side,C,inc){
   let dur=(q==='PERFECT'?.66:q==='GOOD'?.76:.88)*(sv?.78:1),pk=sv?.3:1.7,t2,pk2,Eh,ws,cvv=0,lab,ty=sty.t;
   if(ty==='lob'&&sv)ty='flat';
   if(ty==='lob'){z=19.6+aim.len*4.6-Math.abs(dt)*6;x=aim.ax*3.1+dt*6;dur=1.75;pk=5.2;t2=.62;pk2=1.5;Eh=1.4;ws=1.15;lab='LOB'}
+  // DROP SHOT (slice + down): dies just over the net; mistimed, it finds the tape
+  else if(ty==='drop'){z=NET+1.5+aim.len*1.4-Math.abs(dt)*14-(q==='PERFECT'||q==='GOOD'?0:1.4);x=aim.ax*3+dt*5;dur=1.18;pk=1.25;t2=.5;pk2=.3;Eh=.42;ws=.92;lab='DROP SHOT'}
+  // SMASH: a lob (or a high ball at the net) gets put away, fast and steep
+  else if(ty==='smash'){dur*=.6;z-=.8;pk=.12;t2=.3;pk2=.55;Eh=1;ws=.68;lab='SMASH'}
   else if(ty==='topspin'){dur*=.98-.2*p;z-=sv?.6:1.3;pk=sv?.9:2.6;t2=.5;pk2=1.35;Eh=1.5;ws=.88;lab=sv?'KICK SERVE':'TOPSPIN'}
   else if(ty==='slice'){dur*=1.12;pk=sv?.25:.75;x+=sty.cv*(sv?.9:.6);cvv=sty.cv;t2=.33;pk2=.22;Eh=.5;ws=.84;lab=sv?'SLICE SERVE':'SLICE'}
   else{dur*=1.08-.38*p;z+=p*1.8*(sv?.5:1);pk=sv?.25:1.1;t2=.44-.12*p;pk2=.55;Eh=1;ws=1-.38*p;lab=p>.55?'POWER':sv?'FLAT SERVE':'FLAT'}
@@ -111,7 +115,7 @@ function mkShot(kind,aim,q,dt,sty,side,C,inc){
   if(inc&&inc.heavy&&ty!=='lob')x+=dt*4;// a heavy topspin ball is harder to direct
   const res=judge(kind,x,z,q,side),Lp={x,z,h:0};
   pk=clearPeak(C,Lp,pk);
-  const E={x:clamp(Lp.x*1.12+cvv*.6,-6.2,6.2),z:L+(ty==='lob'?.6:.2),h:Eh};
+  const E=ty==='drop'?{x:clamp(Lp.x*1.05,-6.2,6.2),z:Math.min(L,Lp.z+1.7),h:Eh}:{x:clamp(Lp.x*1.12+cvv*.6,-6.2,6.2),z:L+(ty==='lob'?.6:.2),h:Eh};
   const kmh=Math.round(Math.hypot(Lp.x-C.x,Lp.z-C.z)/dur*3.6*(sv?1.55:1.2));
   return{k:'shot',kind,C:{x:C.x,z:C.z,h:C.h},Lp,dur,pk,cv:cvv,ty,pow:p,inn:res.in,lab:res.label,shotLab:lab,E,t2,pk2,ws,low:ty==='slice',heavy:ty==='topspin',kmh,q}}
 function shotSegs(sh,mir,onLand){
@@ -166,7 +170,7 @@ H_.shot=m=>{if(!LV.on||m.n!==TS.n||game.phase==='post')return;
   if(m.inn&&m.to===myId){const vol=!!m.vol;game.phase='incoming';game.kind=vol?'volley':'rally';game.swung=false;
     game.T=m.t0+(vol?m.dur*m.uv:m.dur+m.t2);
     const E0=vol?m.VE:m.E,E=mir?{x:-E0.x,z:L-E0.z,h:E0.h}:E0;game.contact=E;
-    LV.inc={ws:m.ws,low:m.low,heavy:m.heavy,E,vol};player.tx=E.x-.55;player.tz=E.z-.4}
+    LV.inc={ws:m.ws,low:m.low,heavy:m.heavy,E,vol,lob:m.ty==='lob',drop:m.ty==='drop'};player.tx=E.x-.55;player.tz=E.z-.4}
   else{game.phase='watch';LV.inc=null}};
 H_.pt=m=>{if(m.n!==TS.n)return;applyPoint(m.w,m.why,m.at)};
 
@@ -217,11 +221,18 @@ function lvSwing(aim,so){
   if(!(game.phase==='incoming'||game.phase==='toss')||game.swung)return;
   game.swung=true;player.swingT=.001;game.hitstop=0;
   const kind=game.kind==='serve'?'serve':game.kind==='volley'?'volley':'rally',ws=kind==='serve'?1:(LV.inc?LV.inc.ws:1);player.swingKind=kind;
-  const dt=game.time-game.T,q=qualityW(kind,dt,ws);game.meter={dt,kind,t:1.6};
+  const dt=game.time-game.T;let q=qualityW(kind,dt,ws);game.meter={dt,kind,t:1.6};
   // controller: you position yourself, so a ball on either side is in reach (forehand or backhand) and the reach is a little longer
-  if(kind!=='serve'&&LV.inc){const E=LV.inc.E,pd=LV.ctl==='pad',dF=Math.hypot(player.x-(E.x-.55),player.z-(E.z-.4)),dB=Math.hypot(player.x-(E.x+.55),player.z-(E.z-.4));if((pd?Math.min(dF,dB):dF)>(pd?1.5:REACH)){SFX.whiff();popWorld(player.x,player.z,2.6,'TOO FAR','#fff',18);return}}
+  let dive=false,qq=q;
+  if(kind!=='serve'&&LV.inc){const E=LV.inc.E,pd=LV.ctl==='pad',dF=Math.hypot(player.x-(E.x-.55),player.z-(E.z-.4)),dB=Math.hypot(player.x-(E.x+.55),player.z-(E.z-.4)),dd=pd?Math.min(dF,dB):dF;
+    // just out of reach: DIVE for it (controller) - a stretched, defensive slice, never a clean winner
+    if(pd&&dd>1.5&&dd<=2.7&&q){dive=true;player.x+=(E.x-player.x)*.55;player.z+=(E.z-.4-player.z)*.4;qq=q==='PERFECT'?'GOOD':q==='GOOD'?(dt<0?'EARLY':'LATE'):q}
+    else if(dd>(pd?1.5:REACH)){SFX.whiff();popWorld(player.x,player.z,2.6,'TOO FAR','#fff',18);return}}
   if(!q){SFX.whiff();popWorld(player.x,player.z,2.6,dt<0?'TOO EARLY':'TOO LATE','#fff',18);return}
-  const sty=so||classify(path);path=[];const a=so?aim:(sty.aim||aim);
+  q=qq;let sty=so||classify(path);path=[];const a=so?aim:(sty.aim||aim);
+  if(dive)sty={t:'slice',pow:0,cv:sty.cv||(player.x>0?-.6:.6)};
+  // a lob coming at you, or a high ball at the net: the swing becomes a SMASH (unless you chose to lob back)
+  else if(kind!=='serve'&&LV.inc&&(LV.inc.lob||(LV.inc.vol&&LV.inc.E.h>1.6))&&sty.t!=='lob'&&sty.t!=='drop')sty={t:'smash',pow:1,cv:0};
   const C={x:ball.x,z:ball.z,h:ball.h};
   const sh=mkShot(kind,a,q,dt,sty,kind==='serve'?game.side:1,C,LV.inc);sh.t0=game.time;Object.assign(sh,assign(sh,LV.myTeam));
   send(sh);LV.inc=null;
@@ -229,7 +240,7 @@ function lvSwing(aim,so){
   try{window.ACE_FX&&ACE_FX.hit(q,sh.ty)}catch(e){}
   const qc={PERFECT:'#35d07f',GOOD:'#ffe14a',EARLY:'#ff9f1c',LATE:'#ff9f1c'}[q];
   popWorld(C.x,C.z,C.h+1.6,q==='PERFECT'?'PERFECT!':q,qc,q==='PERFECT'?26:19);
-  popWorld(C.x,C.z,C.h+2.6,(kind==='volley'?'VOLLEY · ':'')+sh.shotLab+(sh.ty==='flat'?' · '+sh.kmh+' KM/H':''),'#7fe3ff',17);
+  popWorld(C.x,C.z,C.h+2.6,(dive?'DIVE! · ':kind==='volley'?'VOLLEY · ':'')+sh.shotLab+(sh.ty==='flat'||sh.ty==='smash'?' · '+sh.kmh+' KM/H':''),sh.ty==='smash'?'#ff5fa2':dive?'#ffd23a':'#7fe3ff',sh.ty==='smash'||dive?22:17);
   const cp=P(C.x,C.z,C.h*BH);burst(cp,q==='PERFECT'?16:8,q==='PERFECT'?'#e8ff3a':'#fff');
   game.kmh=sh.kmh;
   setPath(shotSegs(sh,false,()=>{if(!sh.inn){if(kind==='serve')serveFault(sh.lab);else decide(other(LV.myTeam),sh.lab==='NET'?'INTO THE NET':'OUT')}}));
@@ -444,7 +455,13 @@ function Bot(p){const B={id:p.id,team:p.team,role:p.role,x:0,z:BASEZ,tx:0,tz:BAS
     const reach=Math.hypot(B.x-want.x,B.z-want.z)<=RUN*(LV.botCfg&&LV.botCfg.speed||1)*(T-ST())+REACH;
     const BC=LV.botCfg||{},dt=gauss()*(BC.sig||.06)/Math.sqrt(m.ws),q=qualityW(kind,dt,m.ws);
     if(!reach||!q||Math.random()<(BC.miss!=null?BC.miss:.06)){setTimeout(()=>{if(TS.n===n&&LV.on)toAll({k:'pt',w:other(B.team),why:reach?'MISSED':'WINNER',at:ST(),n})},Math.max(0,(T+WIN[kind][2]*m.ws+.05-ST())*1000));return}
-    setTimeout(()=>{if(TS.n!==n||!LV.on)return;const aim={ax:(Math.random()<.5?-1:1)*(.2+Math.random()*(BC.wide||1.05)),len:.25+Math.random()*.75},sty=pickSty();
+    setTimeout(()=>{if(TS.n!==n||!LV.on)return;
+      // smarter bot: works the corners, smashes lobs, drops you when you're deep, lobs you when you rush the net
+      const corner=Math.random()<.62,aim={ax:(Math.random()<.5?-1:1)*(corner?.62+Math.random()*.5*(BC.wide||1.05):.15+Math.random()*.5),len:corner?.55+Math.random()*.45:.25+Math.random()*.75};
+      const hz=player.z,rr=Math.random();let sty=pickSty();
+      if(m.ty==='lob'&&rr<.7)sty={t:'smash',pow:1,cv:0};
+      else if(hz>NET-5&&rr<.35)sty={t:'lob',pow:0,cv:0};
+      else if(hz<-.3&&rr<.12){sty={t:'drop',pow:0,cv:0};aim.len=Math.random()*.6};
       const sh=mkShot(kind,aim,q,dt,sty,1,{x:E.x,z:E.z,h:E.h},{low:m.low,heavy:m.heavy});sh.t0=ST();Object.assign(sh,assign(sh,B.team),{n});toAll(sh);
       setTimeout(home,300);if(!sh.inn)setTimeout(()=>{if(TS.n===n&&LV.on)toAll({k:'pt',w:other(B.team),why:sh.lab==='NET'?'INTO THE NET':'OUT',at:ST(),n})},sh.dur*1000+60)},
       Math.max(0,(T+dt-ST())*1000))};
