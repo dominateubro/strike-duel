@@ -46,6 +46,14 @@ function paint(k,el,shirt){const im=IMG[k];if(!im)return;const key=shirt||'';if(
   // a soft vignette inside the frame
   const vg=g.createRadialGradient(120,110,70,120,120,170);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,10,40,.55)');g.fillStyle=vg;g.fillRect(0,0,240,240)}
 
+/* your own corner shows your player's face (the painted portrait from the player picker), not the back of the court sprite */
+const HPC={};let hpOn=null;
+function heroPor(){const H=window.ACE_HERO;if(!H||!H.isSet||!H.isSet())return false;let k;try{k=H.portrait()}catch(e){return false}
+  const im=HPC[k];if(!im){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{HPC[k]=i};i.onerror=()=>{HPC[k]=-1};HPC[k]=0;i.src=(window.ACE_ASSET!=null?window.ACE_ASSET:'')+'cast/'+k+'.webp';return false}
+  if(im===-1)return false;if(im===0)return true;if(hpOn===k)return true;hpOn=k;kitKey.me=null;
+  const g=pL.querySelector('canvas').getContext('2d');g.clearRect(0,0,240,240);g.drawImage(im,im.naturalWidth*.18,im.naturalHeight*.12,im.naturalWidth*.64,im.naturalWidth*.64,0,0,240,240);
+  const vg=g.createRadialGradient(120,110,70,120,120,170);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,10,40,.55)');g.fillStyle=vg;g.fillRect(0,0,240,240);return true}
+
 /* Story Mode: the rival's own painted portrait (the same face as her scenes and her player on court) */
 const PORC={};let porOn=null;
 function rivalPor(){const k=window.ACE_OPP_PORT||null;if(!k){if(porOn)kitKey.op=null;porOn=null;return false}const im=PORC[k];
@@ -57,7 +65,7 @@ function rivalPor(){const k=window.ACE_OPP_PORT||null;if(!k){if(porOn)kitKey.op=
 /* show during matches, keep names/kits current, light up the point winner */
 let logN=0,flashT=0;
 function tick(){requestAnimationFrame(tick);const on=!!LV.on;document.body.classList.toggle('porOn',on);pL.classList.toggle('on',on);pR.classList.toggle('on',on);if(!on){logN=0;return}
-  try{paint('me',pL,player.shirt);if(!rivalPor())paint('op',pR,opp.shirt)}catch(e){}
+  try{if(!heroPor())paint('me',pL,player.shirt);if(!rivalPor())paint('op',pR,opp.shirt)}catch(e){}
   const nm=((document.getElementById('lvOn')||{}).textContent||'RIVAL').replace(/\s*"[^"]*"\s*/,' ').trim();const myN=LV.myName||'YOU';
   if(pR.lastChild.textContent!==nm.toUpperCase())pR.lastChild.textContent=nm.toUpperCase();if(pL.lastChild.textContent!==myN.toUpperCase())pL.lastChild.textContent=myN.toUpperCase();
   try{const sv=LV.server&&LV.server();pL.classList.toggle('srv',!!sv&&sv.team===LV.myTeam);pR.classList.toggle('srv',!!sv&&sv.team!==LV.myTeam)}catch(e){}

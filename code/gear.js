@@ -19,6 +19,8 @@ const MAXL=30,need=l=>120+l*70;// xp from level l to l+1
 const KEY='aceProfile';
 let P;try{P=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!P||typeof P!=='object')P={};P.xp=P.xp||0;P.lvl=P.lvl||1;P.drip=P.drip==null?300:P.drip;P.owned=P.owned||[];P.eq=P.eq||{};P.seen=P.seen||[];
+// Story rewards: these six only come from clearing a Story chapter (one each), so they're never 'already yours'
+['s_red','h_snap','e_hoops','p_brow','n_rope','t_pinstripe'].forEach((id,ch)=>{const it=ITEMS.find(x=>x.id===id);if(it)it.how=['story',ch+1]});
 ITEMS.forEach(i=>{if(i.how[0]==='start'&&!P.owned.includes(i.id))P.owned.push(i.id)});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};save();
 const unlockLvl=l=>ITEMS.filter(i=>i.how[0]==='lvl'&&i.how[1]===l);
@@ -117,7 +119,7 @@ function render(){L.querySelectorAll('.tabs button').forEach(b=>b.classList.togg
   list.sort((a,b)=>tab==='store'?rk[a.r]-rk[b.r]||b.how[1]-a.how[1]:(P.owned.includes(b.id)-P.owned.includes(a.id))||((a.how[1]||0)-(b.how[1]||0)));
   list.forEach(i=>{const own=P.owned.includes(i.id),eq=P.eq[i.slot]===i.id,d=document.createElement('div');
     d.className='it '+i.r+(eq?' eq':'')+(!own&&tab!=='store'?' lock':'');d.style.setProperty('--r',RAR[i.r][0]);
-    let tag=eq?'WEARING':own?'':i.how[0]==='lvl'?'🔒 LVL '+i.how[1]:i.how[0]==='shop'?'STORE':'';
+    let tag=eq?'WEARING':own?'':i.how[0]==='lvl'?'🔒 LVL '+i.how[1]:i.how[0]==='shop'?'STORE':i.how[0]==='story'?'📖 STORY CH '+i.how[1]:'';
     d.innerHTML=`${tag?`<span class="tag">${tag}</span>`:''}<img loading="lazy" src="${window.ACE_GEAR.icon(i.id)}" alt=""><b>${i.n}</b><em>${RAR[i.r][1]} · ${i.style.toUpperCase()}</em>`+
       (tab==='store'&&!own?`<button class="buy${P.drip<i.how[1]?' no':''}">💧 ${i.how[1].toLocaleString()}</button>`:'');
     d.onclick=e=>{if(e.target.closest('.buy')){buy(i);return}if(!own){if(i.how[0]==='shop'&&tab!=='store'){tab='store';render()}return}
@@ -128,7 +130,9 @@ function buy(i){if(P.owned.includes(i.id))return;if(P.drip<i.how[1]){toast('NOT 
 const T=document.createElement('div');T.id='gearToast';T.innerHTML='<div class="in"><h3></h3><p></p><img alt="" style="display:none"></div>';document.body.appendChild(T);
 let tq=[],tb=false;
 function toast(h,p,id){tq.push([h,p,id]);if(!tb)nextToast()}
-function nextToast(){const t=tq.shift();if(!t){tb=false;return}tb=true;T.querySelector('h3').textContent=t[0];T.querySelector('p').textContent=t[1];
+// rewards never pop over a story scene: they wait until it's done
+function busyScreen(){const sc=document.getElementById('stScene');return!!(sc&&!sc.classList.contains('hide'))}
+function nextToast(){if(tq.length&&busyScreen()){tb=true;setTimeout(nextToast,600);return}const t=tq.shift();if(!t){tb=false;return}tb=true;T.querySelector('h3').textContent=t[0];T.querySelector('p').textContent=t[1];
   const im=T.querySelector('img');if(t[2]){im.src=window.ACE_GEAR.icon(t[2]);im.style.display=''}else im.style.display='none';
   T.classList.add('on');try{tick()}catch(e){}setTimeout(()=>{T.classList.remove('on');setTimeout(nextToast,400)},2400)}
 // little celebration sounds through the game's mixer

@@ -479,7 +479,7 @@ const scss=document.createElement('style');scss.textContent=`
 #stScene .choice button.go{min-width:calc(50% - 10px);background:#ffd23a!important;color:#1b1b2a!important;border-color:#fff!important}
 #stScene .choice small{animation:stBlink .7s infinite alternate}
 #stScene .vol{position:absolute;top:max(10px,env(safe-area-inset-top));right:112px;z-index:6;font:14px/1 sans-serif;background:rgba(0,0,0,.6);color:#fff;border:2px solid #fff;border-radius:9px;padding:6px 9px;cursor:pointer}
-#stScene .skip{z-index:6!important}#stScene .chap{z-index:6!important}#stScene .tap{z-index:6!important}
+#stScene .skip{z-index:6!important}#stScene .chap{z-index:6!important;right:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){.chap{font-size:11px!important;letter-spacing:1px!important}}#stScene .tap{z-index:6!important}
 #stScene.chz .tap{display:none}
 @media (orientation:portrait){#stScene .sb{max-width:62%}#stScene .ch{height:auto;width:84%;bottom:-18vw}#stScene .ch.l{left:-10%}#stScene .ch.r{right:-10%}#stScene .sb{top:6%}}
 `;document.head.appendChild(scss);
@@ -747,8 +747,11 @@ function showResult(won,m){clearMatchCfg();const sets=(document.querySelector('#
   res.querySelector('#rsHub').onclick=()=>{res.classList.add('hide');try{toMenu()}catch(e){}openHub()}}
 function endChapter(){const i=cur.i,c=CH[i];playScene(c.outro,label(i),()=>{const first=!SV.done[i];SV.done[i]=1;save();try{toMenu()}catch(e){}
   // first clear pays out (XP, DRIP and a piece of gear), then guests are reminded their progress only lives on this device
-  if(first)try{window.ACE_GEAR&&ACE_GEAR.chapter&&ACE_GEAR.chapter(i)}catch(e){}
-  const go=()=>afterChapter(i,c,first);if(window.ACE_ACCOUNT)setTimeout(()=>ACE_ACCOUNT.chapterDone(i,go),first?1400:300);else go()})}
+  // one thing at a time: the new evidence card, then the rewards, then the save reminder, then what's next
+  const go=()=>afterChapter(i,c,false),acc=()=>{if(window.ACE_ACCOUNT)ACE_ACCOUNT.chapterDone(i,go);else go()};
+  if(!first){setTimeout(acc,300);return}
+  showEv(i,true);const wait=setInterval(()=>{if(!evBox.classList.contains('hide'))return;clearInterval(wait);
+    let r=null;try{r=window.ACE_GEAR&&ACE_GEAR.chapter&&ACE_GEAR.chapter(i)}catch(e){}setTimeout(acc,r?2600:300)},250)})}
 function afterChapter(i,c,first){{
   if(i===CH.length-1){endingScreen();return}
   if(c.cliff&&!unlockedAll()){payScreen(true);if(first)showEv(i,true);return}
