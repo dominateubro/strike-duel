@@ -228,7 +228,13 @@ function crowdPool(){if(typeof STAD==='undefined'||!STAD)return null;if(CPOOL&&C
 function photoFan(g,CP,x,y,sz,s,lit,r){const im=CP.spr[r()*CP.spr.length|0],h=sz*1.05,w=h*CP.sw/CP.sh,flip=r()<.5;
   g.save();g.translate(x,y-h*.92);if(flip)g.scale(-1,1);g.drawImage(im,-w/2,0,w,h);g.restore()}
 /* the stand's light over the painted fans: the shaded side darker, the sunlit side a touch warmer (one pass per stand) */
-function arenaStand(g,s,XS,ZA,ZB,ROWS,RW,RH){const im=STAD,IW=im.naturalWidth,IH=im.naturalHeight,y0=IH*.165,y1=IH*.735,xi=s*(XS+.25),xo=s*(XS+.25+ROWS*RW),hi=1.15-.6,ho=1.15+ROWS*RH+1,
+// the stands are seen edge-on, so a full-size painting shimmers into stripes; a softened, smaller copy reads as a crowd
+let SOFT=null,SOFTsrc=null;function softStad(){if(SOFTsrc===STAD&&SOFT)return SOFT;const w=720,h=Math.round(w*STAD.naturalHeight/STAD.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  try{x.filter='blur(1.2px) saturate(1.15)'}catch(e){}x.drawImage(STAD,0,0,w,h);try{x.filter='none'}catch(e){}
+  // seat-row banding: a faint darker line every few pixels gives the tiers structure at a glance
+  x.fillStyle='rgba(0,0,20,.10)';for(let y=0;y<h;y+=6)x.fillRect(0,y,w,2);
+  c.naturalWidth=w;c.naturalHeight=h;SOFT=c;SOFTsrc=STAD;return c}
+function arenaStand(g,s,XS,ZA,ZB,ROWS,RW,RH){const im=softStad(),IW=im.naturalWidth,IH=im.naturalHeight,y0=IH*.165,y1=IH*.735,xi=s*(XS+.25),xo=s*(XS+.25+ROWS*RW),hi=1.15-.6,ho=1.15+ROWS*RH+1,
     SL=200,dz=(ZB-ZA)/SL;g.save();
   const REP=2.6;// the stands repeat along the length (mirrored every other time, so there is no seam) instead of stretching one picture
   for(let j=0;j<SL;j++){const z=ZA+j*dz;let t=(j/SL)*REP,k=Math.floor(t),f=t-k;if(k%2)f=1-f-REP/SL;if(s>0)f=1-f-REP/SL;f=Math.max(0,Math.min(1-REP/SL,f));const sx=f*IW,sw=IW*REP/SL;
@@ -267,6 +273,51 @@ function photoFloor(g,wb,k,M,r){
   {const z1=L+1.4,z2=L+4.6,a=P(0,z1),b=P(0,z2),sc=P(0,(z1+z2)/2).s;g.save();g.translate(W/2,(a.y+b.y)/2);g.scale(1,Math.max(.05,(a.y-b.y)/(3.2*sc)));g.font=FONT(2.3*sc);g.textAlign='center';g.textBaseline='middle';g.fillStyle=k==='grass'?'rgba(255,255,255,.1)':'rgba(255,255,255,.14)';g.fillText('ACE DUEL',0,0);g.restore()}
   g.restore();
   finishFloor(g,wb,k,r)}
+/* ---------- the net, built like the real thing: sagging cord mesh with depth, a white tape with a lit top and a shadowed
+   underside, the centre strap, a cord along the bottom and round metal posts with a highlight and a cap ---------- */
+function drawNet3D(n,PX,top){const ps=P(0,NET).s,night=!!TH.night,seg=48,xs=[];for(let i=0;i<=seg;i++)xs.push(-PX+i*2*PX/seg);
+  const outline=()=>{n.beginPath();xs.forEach((x,i)=>{const q=P(x,NET,top(x));i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y)});for(let i=seg;i>=0;i--){const q=P(xs[i],NET,0);n.lineTo(q.x,q.y)}n.closePath()};
+  // body: see-through, a touch darker up under the tape where the mesh bunches
+  outline();const y1=P(0,NET,1).y,y0=P(0,NET,0).y,ng=n.createLinearGradient(0,y1,0,y0);
+  ng.addColorStop(0,'rgba(8,10,22,.6)');ng.addColorStop(.18,'rgba(10,12,26,.42)');ng.addColorStop(1,'rgba(10,12,26,.3)');n.fillStyle=ng;n.fill();
+  n.save();outline();n.clip();
+  // mesh: verticals and sagging horizontals (they follow the tape's curve), dark cord with a faint lit edge
+  const cord=Math.max(.7,ps*.012),dark='rgba(6,8,18,.75)',lit=night?'rgba(190,220,255,.16)':'rgba(255,255,255,.18)';
+  for(let x=-PX;x<=PX+1e-6;x+=.1){const a=P(x,NET,0),b=P(x,NET,top(x));n.lineWidth=cord;n.strokeStyle=dark;n.beginPath();n.moveTo(a.x,a.y);n.lineTo(b.x,b.y);n.stroke();n.strokeStyle=lit;n.lineWidth=cord*.6;n.beginPath();n.moveTo(a.x+cord*.6,a.y);n.lineTo(b.x+cord*.6,b.y);n.stroke()}
+  for(let r=1;r<11;r++){const f=r/11;n.lineWidth=cord;n.strokeStyle=dark;n.beginPath();xs.forEach((x,i)=>{const q=P(x,NET,top(x)*f);i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y)});n.stroke();
+    n.strokeStyle=lit;n.lineWidth=cord*.6;n.beginPath();xs.forEach((x,i)=>{const q=P(x,NET,top(x)*f);i?n.lineTo(q.x,q.y-cord*.6):n.moveTo(q.x,q.y-cord*.6)});n.stroke()}
+  // the shadow the tape throws down onto the mesh
+  n.beginPath();xs.forEach((x,i)=>{const q=P(x,NET,top(x)-.07);i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y)});n.strokeStyle='rgba(0,0,12,.45)';n.lineWidth=Math.max(2,ps*.06);n.stroke();
+  n.restore();
+  // bottom cord
+  {const a=P(-PX,NET,.015),b=P(PX,NET,.015);n.strokeStyle=night?'#9fb0d8':'#d8deea';n.lineWidth=Math.max(1,ps*.02);n.beginPath();n.moveTo(a.x,a.y);n.lineTo(b.x,b.y);n.stroke()}
+  // centre strap: white band with a soft shade on its right edge
+  {const w=.05,pts=[[-w,0],[w,0],[w,.914],[-w,.914]].map(([x,h])=>P(x,NET,h));n.beginPath();pts.forEach((q,i)=>i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y));n.closePath();
+   const sg=n.createLinearGradient(pts[0].x,0,pts[1].x,0);sg.addColorStop(0,'#ffffff');sg.addColorStop(.6,'#eef1f8');sg.addColorStop(1,'#b9c1d4');n.fillStyle=sg;n.fill()}
+  // the tape: 6.5 cm band, bright top edge, cooler underside
+  const tH=.065,band=(h0,h1)=>{n.beginPath();xs.forEach((x,i)=>{const q=P(x,NET,top(x)-h0);i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y)});for(let i=seg;i>=0;i--){const q=P(xs[i],NET,top(xs[i])-h1);n.lineTo(q.x,q.y)}n.closePath()};
+  const tg=n.createLinearGradient(0,P(0,NET,top(0)+.02).y,0,P(0,NET,top(0)-tH).y);tg.addColorStop(0,'#ffffff');tg.addColorStop(.45,'#f4f6fb');tg.addColorStop(1,night?'#aab6d6':'#c6cde0');
+  band(-.012,tH);n.fillStyle=tg;n.fill();
+  n.beginPath();xs.forEach((x,i)=>{const q=P(x,NET,top(x)+.012);i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y)});n.strokeStyle='rgba(255,255,255,.95)';n.lineWidth=Math.max(1,ps*.018);n.stroke();
+  // posts: round metal with a highlight, a dark core edge, a cap and a foot
+  [-PX-.12,PX+.12].forEach(x=>{const a=P(x,NET,0),b=P(x,NET,1.1),w=Math.max(5,ps*.11);
+    const pg=n.createLinearGradient(a.x-w/2,0,a.x+w/2,0);const base=TH.trim||'#7fe3ff';
+    pg.addColorStop(0,'#141826');pg.addColorStop(.25,'#3a4258');pg.addColorStop(.45,'#dfe6f5');pg.addColorStop(.62,'#6c7590');pg.addColorStop(1,'#11141f');
+    n.fillStyle='rgba(0,0,20,.35)';n.beginPath();n.ellipse(a.x+w*.5,a.y,w*1.1,w*.3,0,0,7);n.fill();
+    n.fillStyle=pg;n.beginPath();n.moveTo(a.x-w/2,a.y);n.lineTo(b.x-w/2,b.y);n.lineTo(b.x+w/2,b.y);n.lineTo(a.x+w/2,a.y);n.closePath();n.fill();
+    n.fillStyle=base;n.globalAlpha=.85;n.fillRect(b.x-w/2,b.y+w*.4,w,Math.max(2,w*.35));n.globalAlpha=1;
+    const cg=n.createRadialGradient(b.x-w*.15,b.y-w*.05,1,b.x,b.y,w*.6);cg.addColorStop(0,'#ffffff');cg.addColorStop(1,'#5a6480');n.fillStyle=cg;n.beginPath();n.ellipse(b.x,b.y,w*.55,w*.22,0,0,7);n.fill();
+    n.fillStyle='#2a3044';n.beginPath();n.ellipse(a.x,a.y,w*.62,w*.2,0,0,7);n.fill()});
+}
+/* extra court light: a soft sheen in the middle of the court and darker edges (day), cooler edges and brighter floodlit
+   centre (night), plus a softer, wider net shadow on the floor */
+function courtLight(g,wb){const night=!!TH.night,c=P(0,L*.5),r=Math.max(W,H-wb)*.75;
+  g.save();clipPoly(g,[[-9.4,-8],[9.4,-8],[9.4,WALLZ],[-9.4,WALLZ]]);g.clip();
+  const vg=g.createRadialGradient(c.x,c.y,r*.15,c.x,c.y,r);vg.addColorStop(0,night?'rgba(255,250,230,.10)':'rgba(255,255,240,.07)');vg.addColorStop(.6,'rgba(0,0,0,0)');vg.addColorStop(1,night?'rgba(0,6,30,.38)':'rgba(0,10,40,.22)');
+  g.fillStyle=vg;g.fillRect(0,wb,W,H-wb);
+  // the net's shadow: dark at the foot of the net, fading out over a metre
+  for(let i=0;i<6;i++){const d=.15+i*.17;poly(g,[[-6.5,NET],[6.5,NET],[6.5+d*.5,NET+d],[-6.5+d*.5,NET+d]],'rgba(0,0,25,.055)')}
+  g.restore()}
 buildBG=function(){
   const [c,g]=mkCanvas(W,H);bgC=c;
   const wb=P(0,WALLZ,0).y,wt=P(0,WALLZ,WALLH).y;
@@ -280,24 +331,11 @@ buildBG=function(){
     if(TH.night&&!STAD.aceNight){g.globalCompositeOperation='multiply';g.fillStyle='#3a4580';g.fillRect(0,0,W,wb);g.globalCompositeOperation='source-over';g.fillStyle='rgba(255,240,200,.08)';g.fillRect(0,0,W,wb)}
     else if(TH===THEMES.clay&&!STAD.aceNight){g.fillStyle='rgba(255,150,80,.08)';g.fillRect(0,0,W,wb)}
     g.restore();g.fillStyle=TH.trim;g.fillRect(0,wt-1,W,2)}
-  realFloor(g,wb);
+  realFloor(g,wb);courtLight(g,wb);
   // net layer
   const [nc,n]=mkCanvas(W,H);netC=nc;
-  const PX=6.4,top=x=>1.07-(1.07-.914)*(1-Math.abs(x)/PX);
-  n.beginPath();for(let i=0;i<=32;i++){const x=-PX+i*PX/16,q=P(x,NET,top(x));i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y)}
-  for(let i=32;i>=0;i--){const x=-PX+i*PX/16,q=P(x,NET,0);n.lineTo(q.x,q.y)}n.closePath();
-  const ng=n.createLinearGradient(0,P(0,NET,1).y,0,P(0,NET,0).y);ng.addColorStop(0,'rgba(12,14,26,.62)');ng.addColorStop(1,'rgba(12,14,26,.42)');n.fillStyle=ng;n.fill();
-  n.save();n.clip();n.strokeStyle='rgba(255,255,255,.13)';n.lineWidth=.8;
-  for(let x=-PX;x<=PX;x+=.16){const a=P(x,NET,0),b=P(x,NET,1.1);n.beginPath();n.moveTo(a.x,a.y);n.lineTo(b.x,b.y);n.stroke()}
-  for(let h=.1;h<1.1;h+=.1){const a=P(-PX,NET,h),b=P(PX,NET,h);n.beginPath();n.moveTo(a.x,a.y);n.lineTo(b.x,b.y);n.stroke()}
-  n.restore();
-  const ps=P(0,NET).s;
-  n.beginPath();for(let i=0;i<=32;i++){const x=-PX+i*PX/16,q=P(x,NET,top(x));i?n.lineTo(q.x,q.y):n.moveTo(q.x,q.y)}
-  n.lineJoin='round';n.strokeStyle='rgba(0,0,20,.35)';n.lineWidth=Math.max(3,ps*.12);n.save();n.translate(0,1.2);n.stroke();n.restore();
-  n.strokeStyle='#ffffff';n.lineWidth=Math.max(2.5,ps*.1);n.stroke();n.strokeStyle='rgba(200,210,230,.9)';n.lineWidth=Math.max(1,ps*.035);n.save();n.translate(0,ps*.03);n.stroke();n.restore();
-  const ca=P(0,NET,0),cb=P(0,NET,.914);n.strokeStyle='#fff';n.lineWidth=Math.max(2,ps*.05);n.beginPath();n.moveTo(ca.x,ca.y);n.lineTo(cb.x,cb.y);n.stroke();
-  [-PX,PX].forEach(x=>{const a=P(x,NET,0),b=P(x,NET,1.12),w=Math.max(4,ps*.13);n.lineCap='round';n.strokeStyle='#2a2f44';n.lineWidth=w;n.beginPath();n.moveTo(a.x,a.y);n.lineTo(b.x,b.y);n.stroke();
-    n.strokeStyle=TH.trim;n.lineWidth=w*.6;n.beginPath();n.moveTo(a.x-w*.12,a.y);n.lineTo(b.x-w*.12,b.y);n.stroke();n.strokeStyle='rgba(255,255,255,.6)';n.lineWidth=w*.18;n.beginPath();n.moveTo(a.x-w*.25,a.y);n.lineTo(b.x-w*.25,b.y);n.stroke()});
+  const PX=6.4,top=x=>1.07-(1.07-.914)*(1-Math.abs(x)/PX)-.035*Math.sin(Math.PI*(x+PX)/(2*PX))*0;
+  drawNet3D(n,PX,top);
 };
 load();loadPhotos();if(W)buildBG();
 })();
