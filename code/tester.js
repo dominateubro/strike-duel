@@ -5,7 +5,7 @@
    Who is a tester: an account whose username is in TESTERS (logged in through the in-game account), or this device
    after opening the game once with the tester link (?tester=<code>). ?tester=off turns it off on this device. */
 (function(){
-const TESTERS=['joshuaparker','jparker','joshua'];
+const TESTERS=['dominateubro'];
 const CODE='acejp-2026';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 try{const q=new URLSearchParams(location.search).get('tester');if(q===CODE)ls('aceTester','1');else if(q==='off'){ls('aceTester',null);ls('aceTesterAuto',null)}}catch(e){}
