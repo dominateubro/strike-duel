@@ -166,7 +166,7 @@ H_.shot=m=>{if(!LV.on||m.n!==TS.n||game.phase==='post')return;
   const mir=m.team!==LV.myTeam,f=figOf(m.id);
   if(f&&f!==player){f.swingT=.001;f.swingKind=m.kind;f.x=f.tx=mir?-m.C.x+.55:m.C.x-.55;f.z=f.tz=mir?L-m.C.z-.4:m.C.z-.4}
   SFX.hit();setPath(shotSegs(m,mir,null));ball.t=Math.max(0,game.time-m.t0);ball.fire=m.q==='PERFECT';game.kmh=m.kmh;
-  if(m.shotLab&&m.ty!=='flat'){const c=mir?mirP(m.C):m.C;popWorld(c.x,c.z,c.h+1.4,m.shotLab,'#7fe3ff',18)}
+  if(m.ty==='smash'||m.ty==='drop'||m.ty==='lob'){const c=mir?mirP(m.C):m.C;popWorld(c.x,c.z,c.h+1.4,m.shotLab,m.ty==='smash'?'#ff5fa2':'#7fe3ff',18)}
   if(m.inn&&m.to===myId){const vol=!!m.vol;game.phase='incoming';game.kind=vol?'volley':'rally';game.swung=false;
     game.T=m.t0+(vol?m.dur*m.uv:m.dur+m.t2);
     const E0=vol?m.VE:m.E,E=mir?{x:-E0.x,z:L-E0.z,h:E0.h}:E0;game.contact=E;
@@ -240,7 +240,8 @@ function lvSwing(aim,so){
   try{window.ACE_FX&&ACE_FX.hit(q,sh.ty)}catch(e){}
   const qc={PERFECT:'#35d07f',GOOD:'#ffe14a',EARLY:'#ff9f1c',LATE:'#ff9f1c'}[q];
   popWorld(C.x,C.z,C.h+1.6,q==='PERFECT'?'PERFECT!':q,qc,q==='PERFECT'?26:19);
-  popWorld(C.x,C.z,C.h+2.6,(dive?'DIVE! · ':kind==='volley'?'VOLLEY · ':'')+sh.shotLab+(sh.ty==='flat'||sh.ty==='smash'?' · '+sh.kmh+' KM/H':''),sh.ty==='smash'?'#ff5fa2':dive?'#ffd23a':'#7fe3ff',sh.ty==='smash'||dive?22:17);
+  // clean HUD: one timing call per shot; the shot name only for the special ones (smash, drop, dive, a big serve)
+  if(dive||sh.ty==='smash'||sh.ty==='drop'||(kind==='serve'&&sh.kmh>=190))popWorld(C.x,C.z,C.h+2.6,(dive?'DIVE! · ':'')+sh.shotLab+(sh.ty==='smash'||kind==='serve'?' · '+sh.kmh+' KM/H':''),sh.ty==='smash'?'#ff5fa2':dive?'#ffd23a':'#7fe3ff',20);
   const cp=P(C.x,C.z,C.h*BH);burst(cp,q==='PERFECT'?16:8,q==='PERFECT'?'#e8ff3a':'#fff');
   game.kmh=sh.kmh;
   setPath(shotSegs(sh,false,()=>{if(!sh.inn){if(kind==='serve')serveFault(sh.lab);else decide(other(LV.myTeam),sh.lab==='NET'?'INTO THE NET':'OUT')}}));

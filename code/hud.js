@@ -54,4 +54,31 @@ let kickT=0;function kick(px,ms){const c=document.getElementById('c');if(!c)retu
   const step=()=>{const k=1-(performance.now()-t0)/ms;if(k<=0){c.style.transform='';return}c.style.transform=`translate(${(Math.random()-.5)*2*px*k}px,${(Math.random()-.5)*2*px*k}px)`;kickT=requestAnimationFrame(step)};step()}
 window.ACE_FX={hit(q,ty){if(q==='PERFECT'){fl.style.transition='none';fl.style.opacity='1';requestAnimationFrame(()=>{fl.style.transition='opacity .25s';fl.style.opacity='0'});kick(4,160)}
   else if(ty==='flat')kick(2,110)}};
+
+/* ---------- SOUND that keeps playing (iPhone) ----------
+   iPhones mute web-game audio with the ring/silent switch and suspend it after interruptions, while the voices
+   (normal audio files) still play, which made sound come and go. Ask for "playback" audio (ignores the silent
+   switch, like a video), and wake the audio engine on every touch and whenever the game comes back on screen. */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function wake(){try{if(typeof audioInit==='function')audioInit();if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}}
+['pointerdown','touchend','keydown','click'].forEach(t=>window.addEventListener(t,wake,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+/* ---------- CLEAN HUD during points ----------
+   While the ball is in play only the essentials stay: score, controls, the ball. Player cards, the level pill and
+   the tester button fade out and come back between points. */
+const css2=document.createElement('style');css2.textContent=`
+body.acePlay #padRot,#padRot.seen{display:none!important}
+body.acePlay .acePor,body.acePlay #gPill,body.acePlay .gearPill,body.acePlay #tsBtn{opacity:0!important;pointer-events:none!important;transition:opacity .25s}
+.acePor,#tsBtn{transition:opacity .35s}
+#lvS{transform-origin:top left}@media (orientation:landscape){#lvS{transform:scale(.86)}}
+#booth{max-width:380px!important}#booth .txt,#booth p{font-size:13px!important;line-height:1.25!important}`;document.head.appendChild(css2);
+setInterval(()=>{const LV=window.LIVE||{},ph=typeof game!=='undefined'&&game.phase;const on=!!LV.on&&(ph==='incoming'||ph==='outgoing'||ph==='toss'||ph==='wait');document.body.classList.toggle('acePlay',on)},120);
+setTimeout(()=>{const r=document.getElementById('padRot');if(r)r.classList.add('seen')},6000);
+/* ---------- camera choice in the menu ---------- */
+(function camBtn(){const l=document.getElementById('bCourt')||document.getElementById('bLocker');if(!l){setTimeout(camBtn,500);return}if(document.getElementById('bCam'))return;
+  const b=document.createElement('button');b.className='btn b1';b.id='bCam';b.style.cssText='font-size:16px;padding:9px 10px 7px;background:#2a1f55;color:#efe6ff';
+  const cur=()=>{try{return localStorage.getItem('aceCam')==='tv'?'tv':'close'}catch(e){return'close'}};
+  b.textContent=cur()==='tv'?'🎥 CAMERA: TV (WIDE)':'🎥 CAMERA: CLOSE (3RD PERSON)';
+  b.onclick=()=>{try{localStorage.setItem('aceCam',cur()==='tv'?'close':'tv')}catch(e){}location.reload()};
+  l.parentNode.insertBefore(b,l.nextSibling)})();
 })();

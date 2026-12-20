@@ -46,7 +46,8 @@ const R=document.createElement('div');R.id='ezRing';R.innerHTML='<i></i><u></u><
 const U=R.querySelector('u'),B=R.querySelector('b');let on=false;
 function frame(){requestAnimationFrame(frame);
   const ez=easy(),ph=game.phase;let show=false;WE=winNow();
-  if(ez&&!game.swung&&(ph==='incoming'||ph==='toss')&&game.T){const left=game.T-game.time,w=WE[game.kind==='volley'?'volley':game.kind==='serve'?'serve':'rally'];
+  // with the controller your swing is timed for you once a shot is pressed, so the ring only helps on the serve
+  if(ez&&!game.swung&&(ph==='toss'||(ph==='incoming'&&LV.ctl!=='pad'))&&game.T){const left=game.T-game.time,w=WE[game.kind==='volley'?'volley':game.kind==='serve'?'serve':'rally'];
     if(left<1.3&&left>-w[2]){show=true;const s=Math.max(1,1+left*1.6);U.style.transform=`scale(${s.toFixed(3)})`;
       const g=Math.abs(left)<=w[1];R.classList.toggle('go',g);B.textContent=g?'NOW!':'TAP'}}
   else if(ez&&ph==='serveReady'){show=true;R.classList.remove('go');U.style.transform='scale(1)';B.textContent='SERVE'}
