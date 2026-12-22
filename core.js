@@ -7,7 +7,7 @@ let AC=null,master=null,muted=false,noiseBuf=null;
 try{muted=localStorage.getItem('sd-muted')==='1'}catch(e){}
 function audio(){
 if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=muted?0:0.7;master.connect(AC.destination);}
-if(AC.state==='suspended')AC.resume();return AC;
+if(AC.state!=='running'&&AC.state!=='closed')try{AC.resume();}catch(e){}return AC;
 }
 function ensureNoise(){const a=AC;if(!a||noiseBuf)return;noiseBuf=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;}
 function tone(f,d,type,g,at,f2){const a=audio();if(!a)return;const t=a.currentTime+(at||0),o=a.createOscillator(),v=a.createGain();
