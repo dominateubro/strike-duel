@@ -11,7 +11,7 @@
 const A=(cx,hb,w,nape,t)=>({cx,hb,w,nape,t:t||0});
 // per gender, per sheet, per pose: cx = head middle, hb = painted headband line, w = head width (all as a share of the frame), nape, tilt in degrees
 const ANC={
- f:{near:[A(.46,.10,.17,.18,-20),A(.445,.185,.15,.26,4),A(.37,.105,.14,.18,-12),A(.41,.21,.20,.27,-30)],
+ f:{near:[A(.46,.10,.17,.18,-20),A(.445,.185,.21,.26,4),A(.37,.105,.14,.18,-12),A(.41,.21,.20,.27,-30)],
     near2:[A(.47,.115,.16,.19,-20),A(.29,.10,.16,.17,-20),A(.57,.10,.16,.17,-15),A(.46,.14,.19,.21,-15)],
     serve:[A(.43,.09,.18,.16,18),A(.43,.31,.21,.37,25),A(.50,.37,.25,.42,0),A(.39,.10,.19,.17,12)]},
  m:{near:[A(.45,.095,.19,.15,0),A(.38,.175,.17,.22,3),A(.34,.095,.14,.14,0),A(.35,.215,.28,.27,0)],
@@ -20,7 +20,7 @@ const ANC={
 const ASSET=window.ACE_ASSET!=null?window.ACE_ASSET:'';
 const HATIMG={};['h_crown','h_snap','h_chef','h_bucket','h_witch','h_cowboy','h_prop','h_horns'].forEach(id=>{const i=new Image();i.crossOrigin='anonymous';i.src=ASSET+'gear/worn_'+id+'.webp';HATIMG[id]=i});
 // how each painted back-view hat sits: width vs the head, and where its bottom edge is (in head widths below the headband line)
-const HATFIT={h_crown:[.95,-.3],h_snap:[1.12,.12],h_chef:[1.05,-.02],h_bucket:[1.55,.16],h_witch:[1.9,.06],h_cowboy:[2.1,.06],h_prop:[1.1,.12],h_horns:[1.15,-.02]};
+const HATFIT={h_crown:[.82,-.28],h_snap:[1.08,.06],h_chef:[1.02,.0],h_bucket:[1.32,.1],h_witch:[1.55,.05],h_cowboy:[1.7,.07],h_prop:[1.08,.06],h_horns:[1.08,.2]};
 const BAND={h_visor:[['#1c2d66'],['#ffffff',.45,.12]],h_led:[['#121216'],['#3dff9a',.5,.16]],h_lace:[['#17121c'],['#4a3a55',.25,.1]],h_rainbow:['rainbow']};
 const SHOE={s_white:null,s_goth:'#1a1a22',s_clown:'#ff3434',s_gold:'#f2c230',s_neon:'#3dffa0',s_zombie:'#7f9e5b',s_red:'#de2430',s_banana:'#ffe04a'};
 const RACK={r_prep:'#eef2fa',r_spike:'#26262c',r_chick:'#ffd23a',r_gold:'#f2c230',r_neon:'#ff3fb0',r_skull:'#e9dfc4',r_graf:'graf',r_pan:'#3b3b40'};
@@ -58,8 +58,19 @@ function repaint(F,a,acc,src){const W=F.w,H=F.h,g=F.g,id=g.getImageData(0,0,W,H)
       if(sides>=6||(tot&&red/tot>.1)||((C.x1-C.x0)>hw*.6&&(C.y1-C.y0)>hw*.6))kind[k]=0}}
   // the shoe is the bottom of each foot: a sock above it keeps its color
   const footBot=[];for(let k=1;k<=n;k++){if(kind[k]!==3)continue;const C=comps[k];let fb=C.y1;for(let j=1;j<=n;j++){if(kind[j]!==3)continue;const D=comps[j];if(D.x0<C.x1+2&&D.x1>C.x0-2&&D.y1>fb&&D.y0-C.y1<H*.05)fb=D.y1}footBot[k]=fb}
+  // the painted headband tells exactly where and how wide this head is, and how it leans
+  let bk=0;for(let k=1;k<=n;k++)if(kind[k]===1&&(!bk||comps[k].c>comps[bk].c))bk=k;
+  if(bk){const C=comps[bk];let lx=0,ly=0,lc=0,rx=0,ry=0,rc=0;const third=(C.x1-C.x0)/3;
+    for(let y=C.y0;y<=C.y1;y++)for(let x=C.x0;x<=C.x1;x++){if(lab[y*W+x]!==bk)continue;if(x<C.x0+third){lx+=x;ly+=y;lc++}else if(x>C.x1-third){rx+=x;ry+=y;rc++}}
+    let crown=C.y0;const mx=Math.round(C.cx);for(let y=C.y0;y>=0;y--){if(d[(y*W+mx)*4+3]<60){let gap=0;for(let yy=y;yy>=Math.max(0,y-4);yy--)if(d[(yy*W+mx)*4+3]<60)gap++;if(gap>=4){crown=y+1;break}}crown=y}
+    let hl=C.x1,hr=C.x0;for(let y=crown;y<=C.y1;y++){let l=mx,r=mx;while(l>0&&d[(y*W+l-1)*4+3]>60)l--;while(r<W-1&&d[(y*W+r+1)*4+3]>60)r++;if(r-l<(C.x1-C.x0)*2.2){if(l<hl)hl=l;if(r>hr)hr=r}}
+    F.band={x0:hl,x1:hr,bw:C.x1-C.x0,bcx:(C.x0+C.x1)/2,y0:C.y0,y1:C.y1,cx:(hl+hr)/2,crown,tilt:lc&&rc?Math.atan2(ry/rc-ly/lc,rx/rc-lx/lc):0}}
+  const realHat=!!HATFIT[acc.hat];let hair=null;
+  if(realHat&&bk){const C=comps[bk],cs=[];for(let y=Math.max(0,C.y0-8);y<C.y0-1;y++)for(let x=C.x0+((C.x1-C.x0)*.3|0);x<C.x1-((C.x1-C.x0)*.3|0);x++){const k2=(y*W+x)*4;if(d[k2+3]>200&&!wh[y*W+x])cs.push([d[k2],d[k2+1],d[k2+2]])}
+    if(cs.length){cs.sort((u,v)=>(u[0]+u[1]+u[2])-(v[0]+v[1]+v[2]));hair=cs[cs.length>>1]}else hair=[60,40,28]}
   const tint=(i,cc,f)=>{d[i]=Math.min(255,cc[0]*f);d[i+1]=Math.min(255,cc[1]*f);d[i+2]=Math.min(255,cc[2]*f)};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x,i=p*4;if(d[i+3]<40)continue;const r=s[i],gg=s[i+1],b=s[i+2],L=(.3*r+.59*gg+.11*b)/255,K=lab[p]?kind[lab[p]]:0;
+    if(K===1&&realHat&&hair){const f=.55+L*.6;d[i]=hair[0]*f;d[i+1]=hair[1]*f;d[i+2]=hair[2]*f;continue}
     if(K===1&&band){if(band[0]==='rainbow'){const C=comps[lab[p]],k=Math.max(0,Math.min(.999,(y-C.y0)/Math.max(1,C.y1-C.y0)));tint(i,rgb(['#ff4040','#ff9a20','#ffe040','#4cd060','#4080ff','#9a50ff'][k*6|0]),L*1.1)}
       else{const C=comps[lab[p]];tint(i,rgb(band[0][0]),.35+L*.75);if(band[1]){const mid=(C.y0+C.y1)/2;if(Math.abs(y-mid)<(C.y1-C.y0)*band[1][2]*1.6)tint(i,rgb(band[1][0]),1)}}continue}
     if(K===2&&wr){tint(i,rgb(wr),.3+L*.8);continue}
@@ -86,15 +97,19 @@ function drawEars(g,a,W,H,acc){const er=EAR[acc.earrings],gl=SHADE[acc.shades];i
     if(er){g.fillStyle=g.strokeStyle=er[0];if(er[1]==='hoop'){g.lineWidth=lw*1.1;g.strokeStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(x+sd*hw*.02,yE+hw*.1,hw*.075,0,7);g.stroke();g.strokeStyle=er[0];g.lineWidth=lw*.7;g.stroke()}
       else{g.beginPath();g.arc(x+sd*hw*.02,yE+hw*.04,lw*1.1,0,7);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(x+sd*hw*.02-lw*.3,yE+hw*.04-lw*.3,lw*.4,0,7);g.fill()}}});
   g.restore()}
-function drawHat(g,a,W,H,acc){const im=HATIMG[acc.hat],fit=HATFIT[acc.hat];if(!im||!fit||!im.complete||!im.naturalWidth)return false;
-  const hw=a.w*W,w=hw*fit[0],h=w*im.naturalHeight/im.naturalWidth,x0=a.cx*W,yb=a.hb*H;
-  g.save();g.translate(x0,yb);g.rotate(a.t*Math.PI/180);g.drawImage(im,-w/2,-h+fit[1]*hw,w,h);g.restore();return true}
+function drawHat(g,a,W,H,acc,B){const im=HATIMG[acc.hat],fit=HATFIT[acc.hat];if(!im||!fit||!im.complete||!im.naturalWidth)return false;
+  // the head: measured from the painted headband when there is one, otherwise from the hand marks
+  const big=gender()==='f'?1.45:1.22,bw=B?Math.max(a.w*W*.9,Math.min(Math.max(B.x1-B.x0,B.bw*(big>1.3?1.15:.95)),B.bw*big,a.w*W*big)):a.w*W,x0=B?(B.cx*.4+B.bcx*.6):a.cx*W,yb=B?B.y1:a.hb*H,rot=B?B.tilt:a.t*Math.PI/180;
+  let w=bw*fit[0],h=w*im.naturalHeight/im.naturalWidth;
+  // caps and hats must reach over the top of the head, not perch on it
+  if(B&&fit[1]>0){const need=(yb-B.crown)+bw*fit[1]+bw*.06;if(h<need&&acc.hat!=='h_horns'){const k=Math.min(1.3,need/h);w*=k;h*=k}}
+  g.save();g.translate(x0,yb);g.rotate(rot);g.drawImage(im,-w/2,-h+fit[1]*bw,w,h);g.restore();return true}
 
 function dressF(F,acc,src,a){const t=document.createElement('canvas');t.width=F.w;t.height=F.h;const tg=t.getContext('2d');tg.drawImage(F.c,0,0);
-  repaint({w:F.w,h:F.h,g:tg},a,acc,src||F.c);
+  const R={w:F.w,h:F.h,g:tg};repaint(R,a,acc,src||F.c);
   // tall hats can rise above the painted frame: give the frame head room (it is drawn from the feet up, so this costs nothing)
   const pad=HATFIT[acc.hat]?Math.round(F.h*.14):0,c=document.createElement('canvas');c.width=F.w;c.height=F.h+pad;const g=c.getContext('2d');g.drawImage(t,0,pad);g.translate(0,pad);
-  drawNeck(g,a,F.w,F.h,acc);drawEars(g,a,F.w,F.h,acc);const hatOk=drawHat(g,a,F.w,F.h,acc);
+  drawNeck(g,a,F.w,F.h,acc);drawEars(g,a,F.w,F.h,acc);const hatOk=drawHat(g,a,F.w,F.h,acc,R.band);
   return{c,w:F.w,h:F.h+pad,ax:F.ax,drop:F.drop,u:F.u,_hatPending:!!(HATFIT[acc.hat]&&!hatOk)}}
 window.ACE_WEAR={ANC,dressF,gender};
 })();
