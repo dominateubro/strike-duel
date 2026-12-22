@@ -69,6 +69,10 @@ function repaint(F,a,acc,src){const W=F.w,H=F.h,g=F.g,id=g.getImageData(0,0,W,H)
     let ux=0,uy=0;const U=(C.y1-C.y0)>(C.x1-C.x0)*.42;
     if(U){let hx=0,hy=0,hc=0;for(let y=C.y0;y<=C.y1;y++)for(let x=C.x0;x<=C.x1;x++){const k2=(y*W+x)*4;if(d[k2+3]<150||wh[y*W+x])continue;const l=(.3*d[k2]+.59*d[k2+1]+.11*d[k2+2])/255;if(l<.38){hx+=x;hy+=y;hc++}}
       if(hc){ux=hx/hc-C.cx;uy=hy/hc-C.cy}}
+    // ears: the edges of the head a little under the headband (hair can hide the real ear, so stay close to the head)
+    const bH=Math.max(3,C.y1-C.y0),eY=Math.min(H-1,Math.round(C.y1+Math.max(bH*.6,(a.nape*H-C.y1)*.38))),bc=Math.round((C.x0+C.x1)/2),lim=(C.x1-C.x0)*.62;
+    let el=bc,er=bc;while(el>0&&bc-el<lim&&d[(eY*W+el-1)*4+3]>60)el--;while(er<W-1&&er-bc<lim&&d[(eY*W+er+1)*4+3]>60)er++;
+    F.ears={l:[el+2,eY],r:[er-2,eY],s:(C.x1-C.x0)};
     F.band={U,ux,uy,x0:hl,x1:hr,bw:C.x1-C.x0,bcx:(C.x0+C.x1)/2,y0:C.y0,y1:C.y1,cx:(hl+hr)/2,crown,tilt:lc&&rc?Math.atan2(ry/rc-ly/lc,rx/rc-lx/lc):0}}
   const realHat=!!HATFIT[acc.hat];let hair=null;
   if(realHat&&bk){const C=comps[bk],cs=[];for(let y=Math.max(0,C.y0-8);y<C.y0-1;y++)for(let x=C.x0+((C.x1-C.x0)*.3|0);x<C.x1-((C.x1-C.x0)*.3|0);x++){const k2=(y*W+x)*4;if(d[k2+3]>200&&!wh[y*W+x])cs.push([d[k2],d[k2+1],d[k2+2]])}
@@ -95,29 +99,41 @@ function drawNeck(g,a,W,H,acc){const nk=NECK[acc.necklace];if(!nk)return;const x
     if(nk[2]==='rope'){g.strokeStyle=nk[1];g.lineWidth=lw*.5;for(let k=0;k<14;k++){const [x,yy]=pt(k/14);g.beginPath();g.moveTo(x,yy-lw*.5);g.lineTo(x+lw*.6,yy+lw*.5);g.stroke()}}
     g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=lw*.35;g.beginPath();for(let k=2;k<=6;k++){const [x,yy]=pt(k/16);k>2?g.lineTo(x,yy-lw*.3):g.moveTo(x,yy-lw*.3)}g.stroke()}
   g.restore()}
-function drawEars(g,a,W,H,acc){const er=EAR[acc.earrings],gl=SHADE[acc.shades];if(!er&&!gl)return;const x0=a.cx*W,hw=a.w*W,yE=a.hb*H+(a.nape*H-a.hb*H)*.45,rot=a.t*Math.PI/180;
-  g.save();g.translate(x0,a.hb*H);g.rotate(rot);g.translate(-x0,-a.hb*H);
-  [-1,1].forEach(sd=>{const x=x0+sd*hw*.5,lw=Math.max(1,hw*.05);
-    if(gl){g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=lw*1.6;g.beginPath();g.moveTo(x-sd*hw*.08,yE-hw*.12);g.lineTo(x+sd*hw*.04,yE-hw*.16);g.stroke();g.strokeStyle=gl;g.lineWidth=lw;g.stroke()}
-    if(er){g.fillStyle=g.strokeStyle=er[0];if(er[1]==='hoop'){g.lineWidth=lw*1.1;g.strokeStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(x+sd*hw*.02,yE+hw*.1,hw*.075,0,7);g.stroke();g.strokeStyle=er[0];g.lineWidth=lw*.7;g.stroke()}
-      else{g.beginPath();g.arc(x+sd*hw*.02,yE+hw*.04,lw*1.1,0,7);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(x+sd*hw*.02-lw*.3,yE+hw*.04-lw*.3,lw*.4,0,7);g.fill()}}});
-  g.restore()}
+function drawEars(g,a,W,H,acc,E,hatOn){const er=EAR[acc.earrings],gl=SHADE[acc.shades];if(!er&&!gl)return;
+  let pts,sz;if(E){pts=[E.l,E.r];sz=E.s}else{const x0=a.cx*W,hw=a.w*W,yE=a.hb*H+(a.nape*H-a.hb*H)*.45;pts=[[x0-hw*.48,yE],[x0+hw*.48,yE]];sz=hw}
+  const gold=(g,x0,y0,x1,y1,c)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#fff6c8');gr.addColorStop(.35,c);gr.addColorStop(1,'#7a5206');return gr};
+  pts.forEach(([x,y],i)=>{const sd=i?1:-1,r=Math.max(2.4,sz*.1),lw=Math.max(.9,sz*.028);
+    if(gl&&!hatOn){// the arm of the shades running back over the ear
+      g.lineCap='round';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=lw*1.9;g.beginPath();g.moveTo(x-sd*sz*.02,y-sz*.32);g.lineTo(x+sd*sz*.03,y-sz*.18);g.stroke();
+      g.strokeStyle=gl;g.lineWidth=lw*1.1;g.stroke()}
+    if(!er)return;
+    if(er[1]==='hoop'){const cx=x+sd*r*.15,cy=y+r*1.05;
+      g.lineWidth=lw*1.9;g.strokeStyle='rgba(40,25,0,.7)';g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+      g.lineWidth=lw*1.35;g.strokeStyle=gold(g,cx-r,cy-r,cx+r,cy+r,er[0]);g.stroke();
+      g.lineWidth=lw*.45;g.strokeStyle='rgba(255,255,240,.95)';g.beginPath();g.arc(cx,cy,r,Math.PI*1.1,Math.PI*1.55);g.stroke()}
+    else{const rr=Math.max(1.4,r*.42),cx=x+sd*rr*.2,cy=y+rr*.6;
+      g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.arc(cx,cy,rr*1.25,0,7);g.fill();
+      const gr=g.createRadialGradient(cx-rr*.35,cy-rr*.35,rr*.1,cx,cy,rr);gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,er[0]);gr.addColorStop(1,'rgba(90,110,130,1)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,rr,0,7);g.fill();
+      if(acc.earrings==='e_ice'){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=Math.max(.6,lw*.35);g.beginPath();g.moveTo(cx-rr*1.6,cy);g.lineTo(cx+rr*1.6,cy);g.moveTo(cx,cy-rr*1.6);g.lineTo(cx,cy+rr*1.6);g.stroke()}}});
+}
 function drawHat(g,a,W,H,acc,B){const im=HATIMG[acc.hat],fit=HATFIT[acc.hat];if(!im||!fit||!im.complete||!im.naturalWidth)return false;
   // the head: measured from the painted headband when there is one, otherwise from the hand marks
   const big=gender()==='f'?1.45:1.22,bw=B?Math.max(a.w*W*.9,Math.min(Math.max(B.x1-B.x0,B.bw*(big>1.3?1.15:.95)),B.bw*big,a.w*W*big)):a.w*W,x0=B?(B.cx*.4+B.bcx*.6):a.cx*W,yb=B?B.y1:a.hb*H,rot=B?B.tilt:a.t*Math.PI/180;
   const O=a.hat;if(O){// hand-placed hat for poses where the head tips back (serve toss and strike)
     const w0=O[2]*W,bwid=w0/1.1;let w=w0*fit[0]/1.1,h=w*im.naturalHeight/im.naturalWidth;
-    g.save();g.translate(O[0]*W,O[1]*H);g.rotate(O[3]*Math.PI/180);g.drawImage(im,-w/2,-h+fit[1]*bwid,w,h);g.restore();return true}
+    g.save();g.translate(O[0]*W,O[1]*H);g.rotate(O[3]*Math.PI/180);shade(g,w,fit[1]*bwid,bwid);g.drawImage(im,-w/2,-h+fit[1]*bwid,w,h);g.restore();return true}
   let w=bw*fit[0],h=w*im.naturalHeight/im.naturalWidth;
   // caps and hats must reach over the top of the head, not perch on it
   if(B&&fit[1]>0){const need=(yb-B.crown)+bw*fit[1]+bw*.06;if(h<need&&acc.hat!=='h_horns'){const k=Math.min(1.3,need/h);w*=k;h*=k}}
-  g.save();g.translate(x0,yb);g.rotate(rot);g.drawImage(im,-w/2,-h+fit[1]*bw,w,h);g.restore();return true}
+  g.save();g.translate(x0,yb);g.rotate(rot);shade(g,w,fit[1]*bw,bw);g.drawImage(im,-w/2,-h+fit[1]*bw,w,h);g.restore();return true}
+function shade(g,w,y,bw){g.save();g.globalCompositeOperation='source-atop';const rx=Math.min(w*.46,bw*.7),ry=bw*.22;g.translate(0,y+ry*.25);g.scale(1,ry/rx);
+  const gr=g.createRadialGradient(0,0,rx*.2,0,0,rx);gr.addColorStop(0,'rgba(10,6,4,.42)');gr.addColorStop(1,'rgba(10,6,4,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()}
 
 function dressF(F,acc,src,a){const t=document.createElement('canvas');t.width=F.w;t.height=F.h;const tg=t.getContext('2d');tg.drawImage(F.c,0,0);
   const R={w:F.w,h:F.h,g:tg};repaint(R,a,acc,src||F.c);
   // tall hats can rise above the painted frame: give the frame head room (it is drawn from the feet up, so this costs nothing)
   const pad=HATFIT[acc.hat]?Math.round(F.h*.14):0,c=document.createElement('canvas');c.width=F.w;c.height=F.h+pad;const g=c.getContext('2d');g.drawImage(t,0,pad);g.translate(0,pad);
-  drawNeck(g,a,F.w,F.h,acc);drawEars(g,a,F.w,F.h,acc);const hatOk=drawHat(g,a,F.w,F.h,acc,R.band);
+  drawNeck(g,a,F.w,F.h,acc);drawEars(g,a,F.w,F.h,acc,a.hat?null:R.ears,!!HATFIT[acc.hat]||!!BAND[acc.hat]);const hatOk=drawHat(g,a,F.w,F.h,acc,R.band);
   return{c,w:F.w,h:F.h+pad,ax:F.ax,drop:F.drop,u:F.u,_hatPending:!!(HATFIT[acc.hat]&&!hatOk)}}
 window.ACE_WEAR={ANC,dressF,gender};
 })();

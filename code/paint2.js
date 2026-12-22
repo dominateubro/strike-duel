@@ -5,7 +5,7 @@
 (function(){
   const SHEETS={near:'ace_p1',near2:'ace_p1b',serve:'ace_p1s',far:'ace_p2',far2:'ace_p2b'};
   const SPR={},KIT={};let ready=0;
-  const load=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='/api/art?n='+n});
+  const load=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='/api/art?n='+n+(n==='ace_p1bfk'?'&v=2':'')});
   /* key out the backdrop (transparent or white/checker paper) and split the sheet into its figures, left to right */
   function figures(img,want){
     const k0=Math.min(1,1600/img.naturalWidth),w=Math.round(img.naturalWidth*k0),h=Math.round(img.naturalHeight*k0),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);const unit=1280/img.naturalWidth/k0;
