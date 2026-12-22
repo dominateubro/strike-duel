@@ -67,7 +67,7 @@ function pointWon(w){const o=other(w);TS.n++;TS.faults=0;let game=false;
   if(!fmtShort()&&TS.g.A===fmtGames()&&TS.g.B===fmtGames())TS.tb=true;return'game'}
 /* what the next point would bring for team w, without touching the score (the booth uses it for set / match / break points) */
 function peekPoint(w){const keep=JSON.stringify(TS),r=pointWon(w);Object.assign(TS,JSON.parse(keep));return r}
-LV.peek=peekPoint;LV.server=()=>server();LV.TS=TS;
+LV.peek=peekPoint;LV.server=()=>server();LV.TS=TS;LV.figs=()=>figs();LV.shiftClock=ms=>{if(!LV.real)off-=ms};
 /* set scores so far plus the current set, from one team's side: "6-4 2-1" */
 function setLine(t){const o=other(t);return TS.hist.map(h=>h[t]+'-'+h[o]).concat(TS.done?[]:[TS.g[t]+'-'+TS.g[o]]).join('  ')}
 function ptLabel(t){if(TS.tb)return String(TS.p[t]);const a=TS.p[t],b=TS.p[other(t)];
