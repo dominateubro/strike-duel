@@ -2,7 +2,8 @@
 // usage: node addintro.js [--public] <page.html> [more pages...]
 //   --public  first copies the site into public/ (for projects with no other build step)
 const fs = require('fs'), path = require('path');
-const TAG = '<script src="https://even-ground-wine.vercel.app/intro.js?v=2"></script>';
+// perf.js = Android smooth mode; it has to load before anything else
+const TAG = '<script src="https://strike-duel-alpha.vercel.app/perf.js"></script><script src="https://even-ground-wine.vercel.app/intro.js?v=2"></script>';
 let pages = process.argv.slice(2);
 if (pages[0] === '--public') {
   pages = pages.slice(1).map(p => path.join('public', p));

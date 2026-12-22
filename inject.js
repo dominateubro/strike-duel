@@ -27,3 +27,13 @@ for (const page of pages) {
   fs.writeFileSync(p, h);
   console.log('crowd added', p);
 }
+
+// Speed: lane cache. Done here in the build so the game's own files stay as they are.
+(function(){
+  const rd = f => fs.readFileSync(path.join(OUT, f), 'utf8'), wr = (f, t) => fs.writeFileSync(path.join(OUT, f), t);
+  const swap = (f, a, b) => { const t = rd(f); if (!t.includes(a)) { console.log('speed patch skipped, not found in', f); return false; } wr(f, t.replace(a, b)); return true; };
+  if (!fs.existsSync(path.join(OUT, 'ex-fast.js'))) return;
+  if (swap('core.js', "const cv=$('cv'),ctx=cv.getContext('2d'),stage=", "let ctx=$('cv').getContext('2d');const cv=$('cv'),stage=")
+    && swap('ex-hd.js', 'const N=NN||Math.min(900,', 'const N=window.__laneQ?Math.round((NN||900)*window.__laneQ):NN||Math.min(900,'))
+    swap('boot.js', "'ex-start.js'", "'ex-fast.js','ex-start.js'");
+})();
