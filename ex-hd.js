@@ -1,6 +1,6 @@
 // ===== hd polish: hand-made pixel wood lane, bolder outlines, arena lights and flashes =====
 (function(){
-const TW=624,TH=4096,ZT=ZEND,U=x=>(x+LH)/(2*LH)*TW,V=z=>(ZT-z)/ZT*TH;
+const TW=1248,TH=4096,ZT=ZEND,U=x=>(x+LH)/(2*LH)*TW,V=z=>(ZT-z)/ZT*TH;
 let rs=91;const rnd=()=>(rs=rs*16807%2147483647)/2147483647;
 // ---- build the lane texture once ----
 const tex=document.createElement('canvas');tex.width=TW;tex.height=TH;const g=tex.getContext('2d');
@@ -9,13 +9,13 @@ for(let b=0;b<39;b++){const x0=Math.round(b*bw),x1=Math.round((b+1)*bw),tone=(rn
 const seg=(y0,y1,base)=>{const [r,gg,bl]=base;g.fillStyle=`rgb(${r+tone|0},${gg+tone*0.8|0},${bl+tone*0.6|0})`;g.fillRect(x0,y0,x1-x0,y1-y0);};
 seg(HEAD,TH,[236,201,148]);seg(DECK,HEAD,[222,170,108]);seg(0,DECK,[240,210,160]);
 // grain streaks
-for(let k=0;k<30;k++){const x=x0+1+Math.floor(rnd()*(x1-x0-1)),y=Math.floor(rnd()*TH),l=60+rnd()*380,dk=rnd()<0.65;g.fillStyle=dk?`rgba(130,72,30,${0.05+rnd()*0.08})`:`rgba(255,242,214,${0.06+rnd()*0.08})`;g.fillRect(x,y,1,l);}
+for(let k=0;k<30;k++){const x=x0+1+Math.floor(rnd()*(x1-x0-1)),y=Math.floor(rnd()*TH),l=60+rnd()*380,dk=rnd()<0.65;g.fillStyle=dk?`rgba(130,72,30,${0.05+rnd()*0.08})`:`rgba(255,242,214,${0.06+rnd()*0.08})`;g.fillRect(x,y,2,l);}
 // knots in the pine
 if(rnd()<0.5){const y=DECK+rnd()*(HEAD-DECK-30);g.fillStyle='rgba(120,60,20,.35)';g.fillRect(x0+1,y,x1-x0-2,3);g.fillStyle='rgba(90,40,12,.45)';g.fillRect(x0+2,y+1,x1-x0-4,1);}
 // butt joints in the pine section
 let y=DECK+rnd()*400;while(y<HEAD-10){g.fillStyle='rgba(80,38,10,.22)';g.fillRect(x0,Math.round(y),x1-x0,1);y+=520+rnd()*700;}
 // seam
-g.fillStyle='rgba(70,32,8,.38)';g.fillRect(x0,0,1,TH);g.fillStyle='rgba(255,236,200,.18)';g.fillRect(x0+1,0,1,TH);}
+g.fillStyle='rgba(70,32,8,.42)';g.fillRect(x0,0,2,TH);g.fillStyle='rgba(255,236,200,.2)';g.fillRect(x0+2,0,2,TH);}
 // maple/pine joins and deck line
 for(const [yy,a] of [[HEAD,.45],[DECK,.6]]){g.fillStyle=`rgba(70,28,6,${a})`;g.fillRect(0,Math.round(yy),TW,2);g.fillStyle='rgba(255,240,215,.35)';g.fillRect(0,Math.round(yy)+2,TW,1);}
 // foul line
@@ -26,13 +26,13 @@ g.fillStyle='#b5161d';g.fillRect(0,TH-3,TW,3);g.fillStyle='#ff5a5f';g.fillRect(0
 const ARR=[5,10,15,20,25,30,35].map(b=>{const x=LH-b*(2*LH/39),zb=12.4+Math.abs(b-20)*0.06;return {b,x,zb};});
 for(const a of ARR){const cx=U(a.x),y0=V(a.zb),y1=V(a.zb+2.1),hw=U(a.x+0.08)-cx;
 const tri=(o,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(cx-hw-o,y0-o);g.lineTo(cx+hw+o,y0-o);g.lineTo(cx,y1+o*2);g.closePath();g.fill();};
-tri(1.5,'#3a0a06');tri(0,'#b3261b');g.fillStyle='rgba(255,140,110,.7)';g.fillRect(Math.round(cx-hw*0.5),Math.round(y0+2),1,Math.round((y1-y0)*0.5));
+tri(1.5,'#3a0a06');tri(0,'#b3261b');g.fillStyle='rgba(255,140,110,.7)';g.fillRect(Math.round(cx-hw*0.5),Math.round(y0+2),2,Math.round((y1-y0)*0.5));
 // dots
-const dy=V(7);g.fillStyle='#3a0a06';g.fillRect(Math.round(cx-2),Math.round(dy-2),5,5);g.fillStyle='#b3261b';g.fillRect(Math.round(cx-1),Math.round(dy-1),3,3);}
+const dy=V(7);g.fillStyle='#3a0a06';g.fillRect(Math.round(cx-4),Math.round(dy-2),10,5);g.fillStyle='#b3261b';g.fillRect(Math.round(cx-2),Math.round(dy-1),6,3);}
 // range finders
-for(const b of [10,30]){const cx=U(LH-b*(2*LH/39));g.fillStyle='rgba(120,30,20,.55)';g.fillRect(Math.round(cx),V(34),2,V(42)-V(34));}
+for(const b of [10,30]){const cx=U(LH-b*(2*LH/39));g.fillStyle='rgba(120,30,20,.55)';g.fillRect(Math.round(cx),V(34),4,V(42)-V(34));}
 // pin spots
-for(let n=1;n<=10;n++){const sp=PH.SPOT[n];const x=U(sp.x),y=V(sp.z);g.fillStyle='rgba(60,25,5,.55)';g.beginPath();g.ellipse(x,y,4,3,0,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,240,210,.5)';g.fillRect(Math.round(x-2),Math.round(y-2),2,1);}
+for(let n=1;n<=10;n++){const sp=PH.SPOT[n];const x=U(sp.x),y=V(sp.z);g.fillStyle='rgba(60,25,5,.55)';g.beginPath();g.ellipse(x,y,8,3,0,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,240,210,.5)';g.fillRect(Math.round(x-2),Math.round(y-2),2,1);}
 // ---- real maple grain: fine fibres that drift along each board, plus a clear-coat gloss ----
 {const d=g.getImageData(0,0,TW,TH),a=d.data;const hsh=n=>{n=(n<<13)^n;return 1-((n*(n*n*15731+789221)+1376312589)&0x7fffffff)/1073741824;};
 const vn=(t,s)=>{const i=Math.floor(t),f=t-i,u=f*f*(3-2*f);return hsh(i*57+s*131)*(1-u)+hsh((i+1)*57+s*131)*u;};
