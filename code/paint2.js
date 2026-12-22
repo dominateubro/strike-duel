@@ -36,7 +36,7 @@
       const base=Math.max(...f.map(x=>x.base));f.forEach(x=>x.drop=base-x.base);SPR[k]=f}}catch(e){console.warn('ace sprites',k,e)}}))).then(()=>{
     // the in-between sheets were painted at 2K: match their body size to the original poses (split-step ~ ready stance)
     [['near2','near'],['far2','far']].forEach(([k,b])=>{const S=SPR[k],B=SPR[b];if(!S||!B)return;const r=(B[0].h*B[0].u)/(S[0].h*S[0].u)*.97;S.forEach(f=>f.u*=r)});
-    ready=SPR.near&&SPR.far?1:0;window.ACE_PAINT_READY=!!ready});
+    ready=SPR.near&&SPR.far?1:0;window.ACE_PAINT_READY=!!ready;window.ACE_SPR=SPR});
   /* Story Mode: each rival has her own painted sheet, so the player across the net is the woman in the scene portrait.
      ACE_SET_FAR(key) swaps the far-side sheet (sized to the default far player); ACE_SET_FAR(null) puts the default back. */
   const FARC={};let farDef=null,farKey=null;
@@ -118,11 +118,14 @@
       if(k==='horns')[-1,1].forEach(sd=>{g.fillStyle=c1;g.beginPath();g.moveTo(hx+sd*r*.35,y0+r*.35);g.quadraticCurveTo(hx+sd*r*1.05,y0+r*.1,hx+sd*r*.95,y0-r*.75);g.lineTo(hx+sd*r*.7,y0+r*.4);g.closePath();g.fill();g.stroke()});
       g.restore()}
     return{c,w:F.w,h:F.h,ax:F.ax,drop:F.drop,u:F.u}}
-  function dressed(set,acc){const sig=acc?Object.keys(acc).sort().map(k=>acc[k]).join(','):'';if(!sig)return set;set.dress=set.dress||{};
-    return set.dress[sig]||(set.dress[sig]=set.map(F=>dress(F,acc,set.col)))}
+  function dressed(set,acc,setK){const sig=acc?Object.keys(acc).sort().map(k=>acc[k]).join(','):'';if(!sig)return set;set.dress=set.dress||{};
+    if(set.dress[sig])return set.dress[sig];
+    const W=window.ACE_WEAR,gd=W&&W.gender(),an=gd&&W.ANC[gd]&&W.ANC[gd][setK||'near'];
+    const out=set.map((F,i)=>an&&an[i]?W.dressF(F,acc,F.src,an[i]):dress(F,acc,set.col));
+    set.dress[sig]=out;if(out.some(f=>f._hatPending))setTimeout(()=>{if(set.dress[sig]===out)delete set.dress[sig]},900);return out}
   // the locker can show your dressed painted player too
   window.ACE_DRESS_M=fi=>{const set=kit(SPR.near,'#ff7a50');const F=set[fi];return F&&(F.m||(F.m=measure(F.c,'#ff7a50',F.src)))};
-  window.ACE_DRESS_PREVIEW=(acc,col,fi)=>{if(!ready||!SPR.near)return null;const set=dressed(kit(SPR.near,col||'#ff7a50'),acc||{});return set[fi||0]&&set[fi||0].c};
+  window.ACE_DRESS_PREVIEW=(acc,col,fi)=>{if(!ready||!SPR.near)return null;const set=dressed(kit(SPR.near,col||'#ff7a50'),acc||{},'near');return set[fi||0]&&set[fi||0].c};
   /* which pose to show. Frames: near/far = ready, backswing, contact, follow-through; near2/far2 = split-step, forward swing,
      early follow-through, volley (near) / lunge (far); serve = setup, trophy, contact, follow-through */
   const SW=.5,has=k=>!!SPR[k];
@@ -156,7 +159,7 @@
     const now=performance.now()/1000,an=o.anP||(o.anP={t:now,cur:null,prev:null,fade:1,px:o.x,pz:o.z,lean:0,bz:ball.z,run:0,hop:0,side:1,flip:1,puffs:[],step:0}),dt=Math.min(.05,Math.max(0,now-an.t));an.t=now;
     const sm=k=>1-Math.exp(-dt*k);
     let [setK,fi]=pick(o,front,pose,an,now);an.bz=ball.z;
-    let set=kit(SPR[setK]||SPR[front?'far':'near'],o.shirt);if(o.acc&&!front)set=dressed(set,o.acc);const f=set[fi],key=setK+fi;
+    let set=kit(SPR[setK]||SPR[front?'far':'near'],o.shirt);if(o.acc&&!front)set=dressed(set,o.acc,setK);const f=set[fi],key=setK+fi;
     const swE=an.sw0!=null?now-an.sw0:99,swingOn=swE<SW;
     // a new pose arrives at full strength at once; the old one trails behind it for a moment (reads as motion, not a double exposure)
     if(an.key!==key){an.prev=an.curF;an.prevFlip=an.flip;an.fade=0;an.key=key}an.curF=f;an.fade=Math.min(1,an.fade+dt/(swingOn?.07:.13));
