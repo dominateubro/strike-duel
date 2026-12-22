@@ -106,7 +106,7 @@ ctx.restore();
 }
 function drawMasking(){
 // lower curtain + hood
-if(path3([v3(-16,-0.6,ZM),v3(16,-0.6,ZM),v3(16,6.6,ZM),v3(-16,6.6,ZM)])){const a=proj(v3(0,6.6,ZM)),b=proj(v3(0,-0.6,ZM));const g=ctx.createLinearGradient(0,a.y,0,b.y);
+if(path3([v3(-16,-0.6,ZM),v3(16,-0.6,ZM),v3(16,6.6,ZM),v3(-16,6.6,ZM)])){const a=proj(v3(0,6.6,ZM))||{y:0},b=proj(v3(0,-0.6,ZM))||{y:H};const g=ctx.createLinearGradient(0,a.y,0,b.y);
 g.addColorStop(0,'#16245e');g.addColorStop(0.575,'#0b1540');g.addColorStop(0.6,'#04071a');g.addColorStop(1,'#010208');ctx.fillStyle=g;ctx.fill();}
 // neon trims
 for(const [y,c] of [[6.6,S.fire?'#ff7a3c':'#4db8ff'],[2.35,S.fire?'#ffc83d':'#a77bff']]){const s=clipSeg(v3(-16,y,ZM-0.01),v3(16,y,ZM-0.01));if(!s)continue;ctx.save();ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.lineWidth=Math.max(2,0.09*s[0].s);ctx.beginPath();ctx.moveTo(s[0].x,s[0].y);ctx.lineTo(s[1].x,s[1].y);ctx.stroke();ctx.restore();}
