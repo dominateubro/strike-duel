@@ -1,6 +1,6 @@
 // ===== pixel art style: HD pixel rendering, painted arena backdrop and a sprite bowler (same look as Ballpark Duel) =====
 (function(){
-let PIX=Math.min(3,Math.max(1,window.devicePixelRatio||1)),ART=window.__ART||{bg:'art/arena_4k.jpg',sheet:'art/bowl_4k.webp'};
+let PIX=Math.min(3,Math.max(1,window.devicePixelRatio||1)),ART=window.__ART||{bg:'art/arena_4k.webp',sheet:'art/bowl_4k.webp'};
 // render the scene at a lower resolution and scale it up with hard pixel edges
 const st=document.createElement('style');st.textContent='#cv{image-rendering:auto;filter:contrast(1.1) saturate(1.14) brightness(1.02)}';document.head.appendChild(st);
 function fit(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;DPR=PIX;cv.width=Math.max(1,Math.round(W*PIX));cv.height=Math.max(1,Math.round(H*PIX));ctx.setTransform(PIX,0,0,PIX,0,0);ctx.imageSmoothingEnabled=true;}

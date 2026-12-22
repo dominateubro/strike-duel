@@ -14,7 +14,7 @@ body[data-ph=ready] #apTab,body[data-ph=over] #apTab{top:13%!important}
 #info{transition:opacity .35s ease,min-height .3s ease,padding .3s ease}
 body[data-ph=roll] #info,body[data-ph=settle] #info,body[data-ph=result] #info,body[data-ph=sweep] #info{min-height:0;padding-top:8px;padding-bottom:8px}
 body[data-ph=roll] #info small,body[data-ph=settle] #info small,body[data-ph=result] #info small,body[data-ph=sweep] #info small{display:none}
-#ov>.card{background:linear-gradient(180deg,rgba(16,28,84,.80) 0%,rgba(8,14,48,.90) 38%,rgba(5,9,32,.96) 100%),url(art/arena_4k.jpg) center 18%/cover!important;
+#ov>.card{background:linear-gradient(180deg,rgba(16,28,84,.80) 0%,rgba(8,14,48,.90) 38%,rgba(5,9,32,.96) 100%),url(art/arena_4k.webp) center 18%/cover!important;
 border:1px solid rgba(127,180,255,.28)!important;box-shadow:0 0 0 1px rgba(5,10,28,.9),0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;backdrop-filter:blur(2px)}
 #rpk.on{opacity:1}
 #rpk .bar{position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform .45s cubic-bezier(.2,1,.3,1)}
