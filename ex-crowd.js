@@ -21,8 +21,19 @@ pk.type='peaking';pk.frequency.value=R(1800,2800);pk.gain.value=4;g.gain.value=v
 const flat=(F1,F2,t,d,f1,f2)=>{F1.setValueAtTime(f1,t);F2.setValueAtTime(f2,t);F1.linearRampToValueAtTime(f1*R(0.9,1.15),t+d);F2.linearRampToValueAtTime(f2*R(0.9,1.1),t+d);};
 const rise=(F1,F2,t,d,f1,f2)=>{F1.setValueAtTime(f1*0.8,t);F1.linearRampToValueAtTime(f1*1.25,t+d*0.45);F1.linearRampToValueAtTime(f1*0.9,t+d);F2.setValueAtTime(f2*0.85,t);F2.linearRampToValueAtTime(f2*1.15,t+d*0.45);F2.linearRampToValueAtTime(f2,t+d);};
 const fall=(F1,F2,t,d,f1,f2)=>{F1.setValueAtTime(f1*1.15,t);F1.exponentialRampToValueAtTime(f1*0.7,t+d);F2.setValueAtTime(f2*1.1,t);F2.exponentialRampToValueAtTime(f2*0.75,t+d);};
+// recorded crowd (several takes per reaction); the built-in crowd above stays as the backup if a clip can't load
+const REC={big:4,small:4,ooh:4,groan:4,loop:2,crash:4},CB={},lastTake={};let recLoading=null;
+function loadRec(){if(recLoading)return recLoading;const a=audio();if(!a)return Promise.resolve();
+recLoading=Promise.all(Object.entries(REC).flatMap(([k,n])=>Array.from({length:n},(_,i)=>fetch('crowd/'+k+(i+1)+'.mp3').then(r=>r.ok?r.arrayBuffer():null)
+.then(ab=>ab&&new Promise(y=>a.decodeAudioData(ab,y,()=>y(null)))).then(b=>{if(b)(CB[k]=CB[k]||[]).push(b);}).catch(()=>{}))));return recLoading;}
+function take(k){const l=CB[k];if(!l||!l.length)return null;let i=Math.floor(Math.random()*l.length);if(l.length>1&&i===lastTake[k])i=(i+1)%l.length;lastTake[k]=i;return l[i];}
+function playRec(k,vol,rate){const a=audio(),b=take(k);if(!a||!b)return false;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||(0.96+Math.random()*0.08);
+g.gain.value=vol*(0.88+Math.random()*0.2);s.connect(g);g.connect(master);s.start();return b.duration;}
+window.__recCrash=v=>playRec('crash',v||0.8,0.95+Math.random()*0.1);
 function react(kind,big){const a=audio();if(!a)return;if(a.state==='suspended')a.resume();const now=performance.now();
 if(now-lastAt<650&&kind===lastKind)return;lastAt=now;lastKind=kind;const t=a.currentTime+0.04;
+const RK={big:'big',small:'small',cheer:'small',ooh:'ooh',groan:'groan'}[kind],RV={big:0.95,small:0.7,cheer:0.55,ooh:0.75,groan:0.7}[kind];
+if(RK&&CB[RK]){const d=playRec(RK,RV*(kind==='big'?1+(big||0)*0.08:1));if(d){swellBed(kind==='big'?2:1.4,d);return;}}
 if(kind==='big'){const d=R(3,4.6)+(big||0)*0.5;for(let i=0;i<3;i++)voices(a,t+R(0,0.12),d*R(0.85,1),R(550,800),R(1100,1500),R(0.09,0.13)*(1+(big||0)*0.15),flat,R(-0.7,0.7));
 voices(a,t,d*0.5,R(800,1000),R(1500,1900),0.05,rise,0);claps(a,t+R(0.15,0.4),d,R(900,1300),R(0.5,0.65));swellBed(2.2,d);}
 else if(kind==='small'){const d=R(2,3);voices(a,t,d,R(600,750),R(1100,1300),R(0.04,0.06),flat,R(-0.5,0.5));claps(a,t+R(0.05,0.2),d,R(500,800),R(0.4,0.55));swellBed(1.5,d);}
@@ -31,12 +42,13 @@ else if(kind==='groan'){const d=R(1.5,2.2);for(let i=0;i<2;i++)voices(a,t+R(0,0.
 else if(kind==='cheer'){const d=R(1.8,2.6);voices(a,t,d,R(600,780),R(1150,1400),0.06,flat,0);claps(a,t+0.1,d,R(600,900),0.45);swellBed(1.6,d);}}
 // the steady murmur of a full house, always slightly shifting
 function startBed(){const a=audio();if(!a||bed)return;bedG=a.createGain();bedG.gain.value=0;bedG.connect(master);bed=[];
+if(CB.loop&&CB.loop.length){const b=take('loop'),s=a.createBufferSource();s.buffer=b;s.loop=true;s.connect(bedG);s.start(0,Math.random()*b.duration);bed.push(s);bedG.gain.setTargetAtTime(0.32,a.currentTime,1.2);return;}
 for(let i=0;i<3;i++){const s=noiseSrc(a),f=a.createBiquadFilter(),lfo=a.createOscillator(),lg=a.createGain(),p=a.createStereoPanner?a.createStereoPanner():null;
 f.type='bandpass';f.frequency.value=[420,700,1100][i];f.Q.value=1.6;lfo.frequency.value=R(0.05,0.2);lg.gain.value=f.frequency.value*0.18;lfo.connect(lg);lg.connect(f.frequency);
 s.connect(f);if(p){p.pan.value=[-0.6,0,0.6][i];f.connect(p);p.connect(bedG);}else f.connect(bedG);s.start(0,R(0,3));lfo.start();bed.push(s);}
 bedG.gain.setTargetAtTime(0.045,a.currentTime,1.2);}
-function swellBed(v,d){const a=audio();if(!a||!bedG)return;bedG.gain.cancelScheduledValues(a.currentTime);bedG.gain.setTargetAtTime(0.045*v,a.currentTime,0.12);bedG.gain.setTargetAtTime(0.045,a.currentTime+d*0.7,1);}
-['pointerdown','touchend','keydown'].forEach(e=>window.addEventListener(e,startBed,{passive:true}));
+function swellBed(v,d){const a=audio();if(!a||!bedG)return;const base=bed&&bed.rec?0.32:0.045;bedG.gain.cancelScheduledValues(a.currentTime);bedG.gain.setTargetAtTime(base*Math.min(v,1.6),a.currentTime,0.12);bedG.gain.setTargetAtTime(base,a.currentTime+d*0.7,1);}
+['pointerdown','touchend','keydown'].forEach(e=>window.addEventListener(e,()=>{loadRec().then(()=>{if(bed&&!bed.rec&&CB.loop){try{bed.forEach(x=>x.stop());}catch(_){}bed=null;}startBed();if(bed&&CB.loop)bed.rec=1;});},{passive:true}));
 // the game's cues decide the reaction; nothing plays when the ball is released
 sfx.roar=function(){react('cheer');};
 sfx.aww=function(){react('groan');};

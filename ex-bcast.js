@@ -62,7 +62,7 @@ s.buffer=bs[Math.floor(Math.random()*bs.length)];s.playbackRate.value=rate||(0.8
 if(p){p.pan.value=(Math.random()-0.5)*0.9;v.connect(p);p.connect(master);}else v.connect(master);s.start(a.currentTime+(at||0));}
 let lastPin=0,lastWall=0;
 sfx.pin=function(v){const a=AC;if(!a)return;if(a.currentTime-lastPin<0.018)return;lastPin=a.currentTime;const k=Math.min(1,v||0.5);hit(0.08+0.22*k);if(k>0.6)noise(0.05,3200,0.08*k,0,2);};
-sfx.crash=function(n){const a=AC;if(!a)return;n=n||10;const k=Math.min(1,n/10);tone(78,0.4,'sine',0.55,0,40);noise(0.18,500,0.25,0,1,'lowpass');
+sfx.crash=function(n){const a=AC;if(!a)return;n=n||10;const k=Math.min(1,n/10);if(n>=6&&window.__recCrash&&window.__recCrash(0.55+0.35*k)){hit(0.3,0,0.85);for(let i=0;i<n;i++)hit(0.08+Math.random()*0.1,Math.random()*0.5);return;}tone(78,0.4,'sine',0.55,0,40);noise(0.18,500,0.25,0,1,'lowpass');
 hit(0.45,0,0.8);for(let i=0;i<5+n*3;i++){const at=Math.pow(Math.random(),1.7)*0.7;hit((0.1+Math.random()*0.22)*(1-at*0.6),at);}
 noise(0.8,2600,0.12+0.18*k,0.02,0.6,'bandpass',800);};
 sfx.wall=function(){const a=AC;if(!a)return;if(a.currentTime-lastWall<0.09)return;lastWall=a.currentTime;hit(0.07,0,0.55+Math.random()*0.1);noise(0.06,900,0.05,0,2);};
