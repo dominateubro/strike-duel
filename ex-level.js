@@ -191,12 +191,49 @@ const ref=new Float32Array(10),cnt=new Float32Array(10);for(let i=0;i<N;i++)if(c
 const pl=new Int16Array(h).fill(-1),pr=new Int16Array(h).fill(-1);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(cl[y*w+x]===3){if(pl[y]<0)pl[y]=x;pr[y]=x;}
 const ext=k=>{let y0=h,y1=0;for(let i=0;i<N;i++)if(cl[i]===k){const y=Math.floor(i/w);if(y<y0)y0=y;if(y>y1)y1=y;}return [y0,Math.max(y0+1,y1)];};
 f.cls={cl,L,ref,head,hand,pl,pr,ext:{1:ext(1),3:ext(3),4:ext(4),7:ext(7)}};return f.cls;}
-window.__headOf=f=>{try{return classify(f).head;}catch(e){return null;}};
+window.__headOf=f=>{try{const C=classify(f);const hb=hairBox(f,C,C.head);return hb?{x:hb.x,y:hb.y+hb.h*0.08,w:hb.w,h:hb.h}:C.head;}catch(e){return null;}};
+// the real outline of the hair (the classifier's head box also takes in the shoulders), so hats fit the head
+function hairBox(f,C,head){if(f.hb!==undefined)return f.hb;const w=f.w,H=f.h,cl=C.cl;const Y=Math.floor(H*0.5),rc=new Int32Array(Y),rs=new Float64Array(Y);for(let y=0;y<Y;y++)for(let x=0;x<w;x++)if(cl[y*w+x]===8){rc[y]++;rs[y]+=x;}
+// hair rows are wide; a shaded hand or ball overhead only gives a few dark pixels a row
+let best=0,by=-1;for(let y=0;y<Y;y++){let n=0;for(let d=0;d<H*0.04&&y+d<Y;d++)n+=rc[y+d];if(n>best){best=n;by=y;}}
+if(by<0||best<30)return f.hb=null;let ytop=by;const thr=Math.max(2,0.15*Math.max(...rc.slice(by,Math.min(Y,by+Math.ceil(H*0.04)))));while(ytop>0&&rc[ytop-1]>=thr)ytop--;
+let sx=0,sn=0;for(let y=by;y<Math.min(Y,by+H*0.04);y++){sx+=rs[y];sn+=rc[y];}const mx=sx/Math.max(1,sn);
+const R=H*0.065,xs=[],hy=[];for(let y=ytop;y<Math.min(H,ytop+H*0.1);y++)for(let x=Math.max(0,Math.floor(mx-R));x<Math.min(w,mx+R);x++){const k=cl[y*w+x];if(k===8||k===9)xs.push(x);if(k===8)hy.push(y);}
+if(xs.length<20)return f.hb=null;xs.sort((a,b)=>a-b);hy.sort((a,b)=>a-b);const q=(A,t)=>A[Math.floor(t*(A.length-1))];
+const x0=q(xs,0.04),x1=q(xs,0.96),yb=q(hy,0.85);return f.hb={x:(x0+x1)/2,w:Math.max(6,x1-x0),y:ytop,h:Math.max(4,yb-ytop)};}
+function drawBeanie(g,hb,c0,c1){const cx=hb.x,hw=hb.w*0.58,top=hb.y-hb.h*0.22,base=hb.y+hb.h*0.78,lw=Math.max(1.2,hw*0.07),C=hx(c0);
+const dk=`rgb(${C.map(v=>Math.round(v*0.55)).join(',')})`,lt=`rgb(${C.map(v=>Math.min(255,Math.round(v*1.2+30))).join(',')})`;g.save();
+g.beginPath();g.moveTo(cx-hw,base);g.bezierCurveTo(cx-hw*1.02,top-hb.h*0.05,cx+hw*1.02,top-hb.h*0.05,cx+hw,base);g.closePath();
+const gr=g.createRadialGradient(cx-hw*0.3,top+hb.h*0.25,hw*0.1,cx,base,hw*1.3);gr.addColorStop(0,lt);gr.addColorStop(0.6,c0);gr.addColorStop(1,dk);g.fillStyle=gr;g.fill();
+g.save();g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=Math.max(0.7,hw*0.05);for(let i=-5;i<=5;i++){g.beginPath();g.moveTo(cx+i*hw*0.18,top-hb.h*0.1);g.lineTo(cx+i*hw*0.2,base);g.stroke();}
+const cuff=hb.h*0.32;g.fillStyle=c1&&c1!=='#ffffff'?c1:dk;g.fillRect(cx-hw*1.1,base-cuff,hw*2.2,cuff);g.strokeStyle='rgba(0,0,0,.3)';for(let i=-6;i<=6;i++){g.beginPath();g.moveTo(cx+i*hw*0.16,base-cuff);g.lineTo(cx+i*hw*0.16,base);g.stroke();}g.restore();
+g.beginPath();g.moveTo(cx-hw,base);g.bezierCurveTo(cx-hw*1.02,top-hb.h*0.05,cx+hw*1.02,top-hb.h*0.05,cx+hw,base);g.closePath();g.strokeStyle='#120a06';g.lineWidth=lw;g.stroke();
+g.beginPath();g.arc(cx,top+hb.h*0.02,hw*0.22,0,Math.PI*2);g.fillStyle=c1||'#fff';g.fill();g.strokeStyle='#120a06';g.lineWidth=lw*0.6;g.stroke();g.restore();}
+function drawCap(g,hb,c0,c1){const cx=hb.x,hw=hb.w*0.66,top=hb.y-hb.h*0.16,dh=hb.h*0.72,base=top+dh,lw=Math.max(1.2,hw*0.07);
+const C=hx(c0),dk=`rgb(${C.map(v=>Math.round(v*0.55)).join(',')})`,lt=`rgb(${C.map(v=>Math.min(255,Math.round(v*1.25+30))).join(',')})`;
+g.save();g.lineJoin='round';
+// dome
+g.beginPath();g.moveTo(cx-hw,base);g.bezierCurveTo(cx-hw,top-dh*0.15,cx+hw,top-dh*0.15,cx+hw,base);g.quadraticCurveTo(cx,base+dh*0.16,cx-hw,base);g.closePath();
+const gr=g.createRadialGradient(cx-hw*0.35,top+dh*0.2,hw*0.08,cx,base,hw*1.25);gr.addColorStop(0,lt);gr.addColorStop(0.55,c0);gr.addColorStop(1,dk);g.fillStyle=gr;g.fill();
+g.strokeStyle='#120a06';g.lineWidth=lw;g.stroke();
+// panel seams
+g.save();g.clip();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=Math.max(0.8,lw*0.45);for(const t of [-0.55,0,0.55]){g.beginPath();g.moveTo(cx,top+dh*0.06);g.quadraticCurveTo(cx+hw*t*0.9,top+dh*0.35,cx+hw*t,base+dh*0.1);g.stroke();}
+// strap opening at the back: hair shows through
+g.beginPath();g.ellipse(cx,base+dh*0.05,hw*0.3,dh*0.42,0,Math.PI,0);g.closePath();g.fillStyle='#2a1a10';g.fill();g.strokeStyle='#120a06';g.lineWidth=lw*0.7;g.stroke();
+// adjustable strap with snaps
+g.fillStyle=c1;g.fillRect(cx-hw*0.34,base-dh*0.12,hw*0.68,dh*0.17);g.strokeRect(cx-hw*0.34,base-dh*0.12,hw*0.68,dh*0.17);
+g.fillStyle='#120a06';for(let i=-2;i<=2;i++){g.beginPath();g.arc(cx+i*hw*0.12,base-dh*0.035,Math.max(0.6,hw*0.025),0,Math.PI*2);g.fill();}
+g.restore();
+// sweatband edge + button on top
+g.strokeStyle=dk;g.lineWidth=lw*0.9;g.beginPath();g.moveTo(cx-hw*0.97,base);g.quadraticCurveTo(cx,base+dh*0.15,cx+hw*0.97,base);g.stroke();
+g.beginPath();g.arc(cx,top+dh*0.04,Math.max(1,hw*0.075),0,Math.PI*2);g.fillStyle=c0;g.fill();g.strokeStyle='#120a06';g.lineWidth=lw*0.6;g.stroke();
+g.restore();}
 function paintFrame(f,G){G=G||window.__gear();if(G.jersey.id==='j0'&&G.pants.id==='p0'&&G.shoes.id==='s0'&&G.glove.id==='g0'&&G.head.id==='h0'&&G.ball==='galaxy')return f.c;const key=[G.jersey.id,G.pants.id,G.shoes.id,G.glove.id,G.head.id,G.ball].join('|');f.tint=f.tint||{};if(f.tint[key])return f.tint[key];
 const C=classify(f),w=f.w,h=f.h,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(f.c,0,0);const d=g.getImageData(0,0,w,h),a=d.data,u=100/h,cx=f.sx*w;
-const B=BALLS[G.ball]||BALLS.galaxy,bh=H3(...hx(B.c[1]));const head=C.head;
+const B=BALLS[G.ball]||BALLS.galaxy,bh=H3(...hx(B.c[1]));const head=C.head;const hbB=(G.head.p==='band'&&hairBox(f,C,head))||head;
 const shade=(col,l,k)=>{const s=Math.max(0.22,Math.min(1.45,l/(C.ref[k]||0.5)));const hi=Math.max(0,s-1)*0.6;return [Math.min(255,col[0]*s+255*hi*0.25),Math.min(255,col[1]*s+255*hi*0.25),Math.min(255,col[2]*s+255*hi*0.25)];};
-for(let i=0;i<w*h;i++){const k=C.cl[i];if(!k)continue;const x=i%w,y=(i/w)|0,X=(x-cx)*u,Y=y*u,l=C.L[i];let col=null,kk=k;
+const keep={1:G.jersey.id==='j0',2:G.jersey.id==='j0',3:G.pants.id==='p0',4:G.shoes.id==='s0',5:G.shoes.id==='s0',6:G.ball==='galaxy',7:G.glove.id==='g0',8:G.head.p!=='band',9:G.head.p!=='band'};
+for(let i=0;i<w*h;i++){const k=C.cl[i];if(!k||keep[k])continue;const x=i%w,y=(i/w)|0,X=(x-cx)*u,Y=y*u,l=C.L[i];let col=null,kk=k;
 if(k===1){const e=C.ext[1];col=pat(G.jersey,X,Y,(y-e[0])/(e[1]-e[0]),99);}
 else if(k===2){col=hx(G.jersey.c[1]);if(G.jersey.p==='gold')col=hx(G.jersey.c[2]);}
 else if(k===3){const e=C.ext[3],ed=Math.min(x-C.pl[y],C.pr[y]-x)*u;col=pat(G.pants,X,Y,(y-e[0])/(e[1]-e[0]),ed);}
@@ -204,13 +241,12 @@ else if(k===4){const e=C.ext[4];col=pat(G.shoes,X,Y,(y-e[0])/(e[1]-e[0]),99);}
 else if(k===5){if(G.shoes.c[1]&&G.shoes.p!=='check')col=hx(G.shoes.c[1]);}
 else if(k===6){const [hh,s]=H3(a[i*4],a[i*4+1],a[i*4+2]);const t=hue(bh[0],Math.min(1,bh[1]*1.05),Math.max(0.05,Math.min(0.92,l*(0.55+bh[2]))));col=t;kk=-1;}
 else if(k===7){if(G.glove.p!=='none'){const e=C.ext[7];col=pat(G.glove,X,Y,(y-e[0])/(e[1]-e[0]),99);}}
-else if(k===8||k===9){const hd=G.head;if(hd.p==='cap'&&k===8&&y<head.y+head.h*0.62)col=hx(hd.c[0]);
-else if(hd.p==='beanie'&&k===8&&y<head.y+head.h*0.8){const rib=(Math.floor((x-head.x)/Math.max(2,head.w*0.07))&1)?0.82:1;col=hx(hd.c[0]).map(v=>v*rib);if(y>head.y+head.h*0.62)col=hx(hd.c[1]||hd.c[0]);}
-else if(hd.p==='band'&&y>head.y+head.h*0.52&&y<head.y+head.h*0.78&&Math.abs(x-head.x)<head.w*0.62)col=mix(hx(hd.c[0]),[255,255,255],Math.max(0,0.35-Math.abs(y-(head.y+head.h*0.6))/head.h));kk=8;}
+else if(k===8||k===9){const hd=G.head;if(hd.p==='beanie'&&k===8&&y<head.y+head.h*0.8){const rib=(Math.floor((x-head.x)/Math.max(2,head.w*0.07))&1)?0.82:1;col=hx(hd.c[0]).map(v=>v*rib);if(y>head.y+head.h*0.62)col=hx(hd.c[1]||hd.c[0]);}
+else if(hd.p==='band'&&y>hbB.y+hbB.h*0.62&&y<hbB.y+hbB.h*0.92&&Math.abs(x-hbB.x)<hbB.w*0.62)col=mix(hx(hd.c[0]),[255,255,255],Math.max(0,0.35-Math.abs(y-(hbB.y+hbB.h*0.75))/hbB.h));kk=8;}
 if(!col)continue;const o=kk<0?col:shade(col,l,kk);a[i*4]=o[0];a[i*4+1]=o[1];a[i*4+2]=o[2];}
 g.putImageData(d,0,0);
 // snapback strap and button
-if(G.head.p==='cap'){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(head.x-head.w*0.18,head.y+head.h*0.55,head.w*0.36,Math.max(1,head.h*0.08));g.fillStyle=G.head.c[1];g.beginPath();g.arc(head.x,head.y+head.h*0.05,Math.max(1,head.w*0.06),0,Math.PI*2);g.fill();}
+if((G.head.p==='cap'||G.head.p==='beanie')&&head){const hb=hairBox(f,C,head);if(hb)(G.head.p==='cap'?drawCap:drawBeanie)(g,hb,G.head.c[0],G.head.c[1]||'#ffffff');}
 return f.tint[key]=c;}
 window.__paintFrame=paintFrame;
 // ---------- headwear extras and auras, drawn live around the sprite ----------
@@ -309,7 +345,7 @@ const FR=window.__spriteFrames&&__spriteFrames();if(!FR){setTimeout(()=>icon(cv,
 const G=Object.assign({},(()=>{const o={};for(const k of Object.keys(DEF))o[k]=BYID[DEF[k]];o.ball='galaxy';return o;})());if(it.slot!=='aura')G[it.slot]=it;else G.aura=it;
 const f=small(it.slot==='glove'&&FR[1]?1:0),img=paintFrame(f,G),C=classify(f);let box;
 if(it.slot==='jersey')box=[0,0.1,1,0.42];else if(it.slot==='pants')box=[0.08,0.42,0.84,0.48];else if(it.slot==='shoes')box=[0,0.84,1,0.16];
-else if(it.slot==='head'){const hd=C.head;box=[(hd.x-hd.w*1.1)/f.w,Math.max(0,(hd.y-hd.h*0.9))/f.h,hd.w*2.2/f.w,hd.h*2.6/f.h];}
+else if(it.slot==='head'){const hb=hairBox(f,C,C.head);if(hb){const S=Math.max(hb.w*2.6,hb.h*3.6);box=[(hb.x-S/2)/f.w,Math.max(0,hb.y-S*0.38)/f.h,S/f.w,S/f.h];}else{const hd=C.head;box=[(hd.x-hd.w*1.1)/f.w,Math.max(0,(hd.y-hd.h*0.9))/f.h,hd.w*2.2/f.w,hd.h*2.6/f.h];}}
 else if(it.slot==='glove'){const hp=C.hand||[f.w*0.7,f.h*0.3],s=f.h*0.17;box=[(hp[0]-s)/f.w,(hp[1]-s)/f.h,2*s/f.w,2*s/f.h];}else box=[0,0,1,1];
 const sx=box[0]*f.w,sy=box[1]*f.h,sw=box[2]*f.w,sh=box[3]*f.h,k=Math.min(W/sw,H/sh)*0.92,dw=sw*k,dh=sh*k;
 g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const ox=(W-dw)/2,oy=(H-dh)/2;

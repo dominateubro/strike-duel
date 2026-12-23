@@ -28,3 +28,5 @@ if(k&&CLIPS[k]){const now=performance.now();if(k===lastKey&&now-lastAt<1200)retu
 };
 window.__announce=play;
 })();
+// no pinch or double-tap zoom: iPhone ignores the page setting, so block the gestures themselves
+['gesturestart','gesturechange'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));

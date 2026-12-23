@@ -9,7 +9,8 @@ body[data-ph=replay] #info,body[data-ph=replay] #fire{opacity:0;pointer-events:n
 #info{transition:opacity .35s ease}
 body:not([data-ph=ready]):not([data-ph=over]) #apTab{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 #rpk{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .25s}
-body:has(#lvup) #apToast,body:has(#lvup) #apTab{opacity:0!important;pointer-events:none!important}
+html,body,body *{touch-action:manipulation}#cv{touch-action:none}
+body:has(#lvup) #apToast,body:has(#lvup) #apTab,body:has(#lk) #apTab,body:has(#lk) #apToast{opacity:0!important;pointer-events:none!important}
 body[data-ph=ready] #apTab,body[data-ph=over] #apTab{top:13%!important}
 #info{transition:opacity .35s ease,min-height .3s ease,padding .3s ease}
 body[data-ph=roll] #info,body[data-ph=settle] #info,body[data-ph=result] #info,body[data-ph=sweep] #info{min-height:0;padding-top:8px;padding-bottom:8px}
