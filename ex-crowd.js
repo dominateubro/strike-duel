@@ -22,7 +22,7 @@ const flat=(F1,F2,t,d,f1,f2)=>{F1.setValueAtTime(f1,t);F2.setValueAtTime(f2,t);F
 const rise=(F1,F2,t,d,f1,f2)=>{F1.setValueAtTime(f1*0.8,t);F1.linearRampToValueAtTime(f1*1.25,t+d*0.45);F1.linearRampToValueAtTime(f1*0.9,t+d);F2.setValueAtTime(f2*0.85,t);F2.linearRampToValueAtTime(f2*1.15,t+d*0.45);F2.linearRampToValueAtTime(f2,t+d);};
 const fall=(F1,F2,t,d,f1,f2)=>{F1.setValueAtTime(f1*1.15,t);F1.exponentialRampToValueAtTime(f1*0.7,t+d);F2.setValueAtTime(f2*1.1,t);F2.exponentialRampToValueAtTime(f2*0.75,t+d);};
 // recorded crowd (several takes per reaction); the built-in crowd above stays as the backup if a clip can't load
-const REC={big:4,small:4,ooh:4,groan:4,loop:2,crash:4},CB={},lastTake={};let recLoading=null;
+const REC={big:4,small:4,ooh:4,groan:4,loop:2,crash:4,pin:10},CB={},lastTake={};let recLoading=null;
 function loadRec(){if(recLoading)return recLoading;const a=audio();if(!a)return Promise.resolve();
 recLoading=Promise.all(Object.entries(REC).flatMap(([k,n])=>Array.from({length:n},(_,i)=>fetch('crowd/'+k+(i+1)+'.mp3').then(r=>r.ok?r.arrayBuffer():null)
 .then(ab=>ab&&new Promise(y=>a.decodeAudioData(ab,y,()=>y(null)))).then(b=>{if(b)(CB[k]=CB[k]||[]).push(b);}).catch(()=>{}))));return recLoading;}
@@ -30,6 +30,7 @@ function take(k){const l=CB[k];if(!l||!l.length)return null;let i=Math.floor(Mat
 function playRec(k,vol,rate){const a=audio(),b=take(k);if(!a||!b)return false;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||(0.96+Math.random()*0.08);
 g.gain.value=vol*(0.88+Math.random()*0.2);s.connect(g);g.connect(master);s.start();return b.duration;}
 window.__recCrash=v=>playRec('crash',v||0.8,0.95+Math.random()*0.1);
+window.__recPin=(v,rate)=>CB.pin&&CB.pin.length?playRec('pin',v,rate||(0.9+Math.random()*0.22)):false;
 function react(kind,big){const a=audio();if(!a)return;if(a.state==='suspended')a.resume();const now=performance.now();
 if(now-lastAt<650&&kind===lastKind)return;lastAt=now;lastKind=kind;const t=a.currentTime+0.04;
 const RK={big:'big',small:'small',cheer:'small',ooh:'ooh',groan:'groan'}[kind],RV={big:0.95,small:0.7,cheer:0.55,ooh:0.75,groan:0.7}[kind];
@@ -53,7 +54,7 @@ function swellBed(v,d){const a=audio();if(!a||!bedG)return;const base=bed&&bed.r
 sfx.roar=function(){react('cheer');};
 sfx.aww=function(){react('groan');};
 sfx.ooh=function(){react('ooh');};
-const st0=sfx.strike;sfx.strike=function(r){const n=[523,659,784,1047,1319,1568];for(let i=0;i<4+Math.min(2,r||0);i++)tone(n[i],0.2,'square',0.07,i*0.07);tone(1568,0.6,'triangle',0.1,0.32);react('big',Math.min(3,r||0));};
-sfx.spare=function(){[659,784,988].forEach((f,i)=>tone(f,0.22,'triangle',0.13,i*0.08));react('small');};
+sfx.strike=function(r){react('big',Math.min(3,r||0));};
+sfx.spare=function(){react('small');};
 window.__crowd={react};
 })();

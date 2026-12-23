@@ -17,13 +17,25 @@ function duck(on){try{if(typeof musicBus!=='undefined'&&musicBus&&AC)musicBus.ga
 function play(k){const list=CLIPS[k];if(!list||!list.length)return false;
 // never the same take twice in a row
 let i=Math.floor(Math.random()*list.length);if(list.length>1&&i===last[k])i=(i+1)%list.length;last[k]=i;const src=list[i];
-load(src).then(b=>{const a=ac();if(!b||!a)return;if(a.state==='suspended')a.resume();if(cur)try{cur.stop();}catch(e){}
+load(src).then(b=>playBuf(b));return true;}
+function playBuf(b){const a=ac();if(!b||!a)return;if(a.state==='suspended')a.resume();if(cur)try{cur.stop();}catch(e){}
 const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g);g.connect(a.destination);
 // a touch of arena echo
 try{const d=a.createDelay(0.5),fb=a.createGain(),w=a.createGain(),hp=a.createBiquadFilter();d.delayTime.value=0.12;fb.gain.value=0.18;w.gain.value=0.16;hp.type='highpass';hp.frequency.value=350;g.connect(hp);hp.connect(d);d.connect(fb);fb.connect(d);d.connect(w);w.connect(a.destination);}catch(e){}
-duck(true);s.onended=()=>{if(cur===s){cur=null;duck(false);}};cur=s;s.start();});return true;}
+duck(true);s.onended=()=>{if(cur===s){cur=null;duck(false);}};cur=s;s.start();}
+// the player's own name, in the commentator's voice (made once per name by the game's voice service)
+const NK={start:'welcome',up:'up',strike:'strike',double:'double',turkey:'turkey',hambone:'hambone',streak:'hambone',spare:'spare',split:'split',seventen:'split',convert:'convert',gutter:'gutter',win:'win',lose:'lose'};
+const CH={welcome:1,up:0.34,strike:0.5,double:1,turkey:1,hambone:1,spare:0.45,split:0.6,convert:1,gutter:0.4,win:1,lose:1},VAR={up:2,strike:2};
+const myName=()=>{try{return localStorage.getItem('sd-name')||'';}catch(e){return '';}};
+const nameSrc=(nk,v)=>'/api/name?n='+encodeURIComponent(myName())+'&k='+nk+'&v='+v;
+let nameDead=false;
+function playName(nk,k){const v=Math.floor(Math.random()*(VAR[nk]||1)),src=nameSrc(nk,v);
+load(src).then(b=>{if(!b){nameDead=true;delete buf[src];play(k);return;}playBuf(b);});}
+window.__namePreload=()=>{if(!myName())return;nameDead=false;for(const nk of new Set(Object.values(NK)))for(let v=0;v<(VAR[nk]||1);v++)load(nameSrc(nk,v));};
+['pointerdown','touchend'].forEach(e=>window.addEventListener(e,function once(){window.__namePreload();window.removeEventListener(e,once);},{passive:true}));
 const say0=say;say=function(t){try{if(typeof muted!=='undefined'&&muted)return;}catch(e){}const k=keyOf(t);
-if(k&&CLIPS[k]){const now=performance.now();if(k===lastKey&&now-lastAt<1200)return;lastKey=k;lastAt=now;play(k);return;}
+if(k&&CLIPS[k]){const now=performance.now();if(k===lastKey&&now-lastAt<1200)return;lastKey=k;lastAt=now;
+const nk=NK[k];if(nk&&myName()&&!nameDead&&Math.random()<(CH[nk]||0)){playName(nk,k);return;}play(k);return;}
 // lines with no recording stay quiet rather than falling back to a robot voice
 };
 window.__announce=play;

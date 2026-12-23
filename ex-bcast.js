@@ -53,7 +53,7 @@ return pop1(text,col,size,y);};
 // --- pin sound: real wooden "clock" hits built once (several takes), layered into a proper crash
 let PB=null;function pinBufs(a){if(PB&&PB.sr===a.sampleRate)return PB.b;const sr=a.sampleRate,out=[];
 for(let v=0;v<8;v++){const L=Math.floor(sr*0.32),buf=a.createBuffer(1,L,sr),d=buf.getChannelData(0);
-const modes=[[560+Math.random()*110,0.11,1],[1330+Math.random()*220,0.06,0.7],[2650+Math.random()*400,0.035,0.45],[4300+Math.random()*700,0.018,0.25]];
+const modes=[[260+Math.random()*60,0.045,1],[720+Math.random()*120,0.025,0.55],[1500+Math.random()*200,0.012,0.2]];
 for(const [f,tau,amp] of modes){const ph=Math.random()*6.28;for(let i=0;i<L;i++){const t=i/sr;d[i]+=Math.sin(6.2832*f*t*(1+0.01*Math.exp(-t*30))+ph)*amp*Math.exp(-t/tau);}}
 let lp=0;for(let i=0;i<Math.floor(sr*0.006);i++){const w=Math.random()*2-1;lp=lp*0.3+w*0.7;d[i]+=lp*0.9*(1-i/(sr*0.006));}
 let pk=0;for(let i=0;i<L;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<L;i++)d[i]/=pk;out.push(buf);}
@@ -62,9 +62,10 @@ function hit(g,at,rate){const a=AC;if(!a)return;const bs=pinBufs(a),s=a.createBu
 s.buffer=bs[Math.floor(Math.random()*bs.length)];s.playbackRate.value=rate||(0.88+Math.random()*0.26);v.gain.value=g;s.connect(v);
 if(p){p.pan.value=(Math.random()-0.5)*0.9;v.connect(p);p.connect(master);}else v.connect(master);s.start(a.currentTime+(at||0));}
 let lastPin=0,lastWall=0;
-sfx.pin=function(v){const a=AC;if(!a)return;if(a.currentTime-lastPin<0.018)return;lastPin=a.currentTime;const k=Math.min(1,v||0.5);hit(0.08+0.22*k);if(k>0.6)noise(0.05,3200,0.08*k,0,2);};
-sfx.crash=function(n){const a=AC;if(!a)return;n=n||10;const k=Math.min(1,n/10);if(n>=6&&window.__recCrash&&window.__recCrash(0.55+0.35*k)){hit(0.3,0,0.85);for(let i=0;i<n;i++)hit(0.08+Math.random()*0.1,Math.random()*0.5);return;}tone(78,0.4,'sine',0.55,0,40);noise(0.18,500,0.25,0,1,'lowpass');
+sfx.pin=function(v){const a=AC;if(!a)return;if(a.currentTime-lastPin<0.022)return;lastPin=a.currentTime;const k=Math.min(1,v||0.5);if(window.__recPin&&window.__recPin(0.14+0.5*k))return;hit(0.08+0.22*k);};
+sfx.crash=function(n){const a=AC;if(!a)return;n=n||10;const k=Math.min(1,n/10);if(n>=6&&window.__recCrash&&window.__recCrash(0.6+0.35*k))return;
+if(window.__recPin&&window.__recPin(0.5+0.3*k)){for(let i=1;i<Math.min(n,5);i++)setTimeout(()=>window.__recPin(0.2+Math.random()*0.25),40+Math.random()*260);tone(70,0.3,'sine',0.35,0,40);return;}tone(78,0.4,'sine',0.55,0,40);noise(0.18,500,0.25,0,1,'lowpass');
 hit(0.45,0,0.8);for(let i=0;i<5+n*3;i++){const at=Math.pow(Math.random(),1.7)*0.7;hit((0.1+Math.random()*0.22)*(1-at*0.6),at);}
 noise(0.8,2600,0.12+0.18*k,0.02,0.6,'bandpass',800);};
-sfx.wall=function(){const a=AC;if(!a)return;if(a.currentTime-lastWall<0.09)return;lastWall=a.currentTime;hit(0.07,0,0.55+Math.random()*0.1);noise(0.06,900,0.05,0,2);};
+sfx.wall=function(){const a=AC;if(!a)return;if(a.currentTime-lastWall<0.09)return;lastWall=a.currentTime;if(window.__recPin&&window.__recPin(0.08,0.55+Math.random()*0.1))return;hit(0.07,0,0.55+Math.random()*0.1);};
 })();
