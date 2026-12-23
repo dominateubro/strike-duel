@@ -5,9 +5,9 @@ let rs=91;const rnd=()=>(rs=rs*16807%2147483647)/2147483647;
 // ---- build the lane texture once ----
 const tex=document.createElement('canvas');tex.width=TW;tex.height=TH;const g=tex.getContext('2d');
 const bw=TW/39,HEAD=V(14.3),DECK=V(57.2);
-for(let b=0;b<39;b++){const x0=Math.round(b*bw),x1=Math.round((b+1)*bw),tone=(rnd()-0.5)*16;
+for(let b=0;b<39;b++){const x0=Math.round(b*bw),x1=Math.round((b+1)*bw),tone=(rnd()-0.5)*30;
 const seg=(y0,y1,base)=>{const [r,gg,bl]=base;g.fillStyle=`rgb(${r+tone|0},${gg+tone*0.8|0},${bl+tone*0.6|0})`;g.fillRect(x0,y0,x1-x0,y1-y0);};
-seg(HEAD,TH,[236,201,148]);seg(DECK,HEAD,[222,170,108]);seg(0,DECK,[240,210,160]);
+seg(HEAD,TH,[232,160,84]);seg(DECK,HEAD,[218,132,56]);seg(0,DECK,[236,176,104]);
 // grain streaks
 for(let k=0;k<30;k++){const x=x0+1+Math.floor(rnd()*(x1-x0-1)),y=Math.floor(rnd()*TH),l=60+rnd()*380,dk=rnd()<0.65;g.fillStyle=dk?`rgba(130,72,30,${0.05+rnd()*0.08})`:`rgba(255,242,214,${0.06+rnd()*0.08})`;g.fillRect(x,y,2,l);}
 // knots in the pine
@@ -32,7 +32,7 @@ const dy=V(7);g.fillStyle='#3a0a06';g.fillRect(Math.round(cx-4),Math.round(dy-2)
 // range finders
 for(const b of [10,30]){const cx=U(LH-b*(2*LH/39));g.fillStyle='rgba(120,30,20,.55)';g.fillRect(Math.round(cx),V(34),4,V(42)-V(34));}
 // pin spots
-for(let n=1;n<=10;n++){const sp=PH.SPOT[n];const x=U(sp.x),y=V(sp.z);g.fillStyle='rgba(60,25,5,.55)';g.beginPath();g.ellipse(x,y,8,3,0,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,240,210,.5)';g.fillRect(Math.round(x-2),Math.round(y-2),2,1);}
+for(let n=1;n<=10;n++){const sp=PH.SPOT[n];const x=U(sp.x),y=V(sp.z);g.fillStyle='rgba(15,8,4,.92)';g.beginPath();g.ellipse(x,y,22,5.5,0,0,Math.PI*2);g.fill();g.strokeStyle='rgba(255,220,170,.35)';g.lineWidth=1.5;g.beginPath();g.ellipse(x,y+0.6,22,5.5,0,0.15*Math.PI,0.85*Math.PI);g.stroke();}
 // ---- real maple grain: fine fibres that drift along each board, plus a clear-coat gloss ----
 {const d=g.getImageData(0,0,TW,TH),a=d.data;const hsh=n=>{n=(n<<13)^n;return 1-((n*(n*n*15731+789221)+1376312589)&0x7fffffff)/1073741824;};
 const vn=(t,s)=>{const i=Math.floor(t),f=t-i,u=f*f*(3-2*f);return hsh(i*57+s*131)*(1-u)+hsh((i+1)*57+s*131)*u;};

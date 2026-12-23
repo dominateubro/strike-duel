@@ -45,6 +45,26 @@ const u=Math.min(1,(k-kh)/(1-kh)),a=-0.45+u*0.8;return {p:v3(Math.sin(a)*5,1.1+u
 return ct0.apply(this,arguments);};
 // a scenery piece that can't be placed from an unusual camera angle is skipped, never allowed to stop the game
 const dm0=drawMasking;drawMasking=function(){ctx.save();try{dm0.apply(this,arguments);}catch(e){}ctx.restore();};
+// --- TV camera: a low chase cam that closes in behind the ball, then a hard cut to the high pin-deck shot at contact
+let deckCut=false;
+const ct1=camTarget;camTarget=function(){const ph=S.phase,b=S.ball;
+if(ph==='aim'||ph==='ready'||ph==='intro'||ph==='pass'||ph==='over')deckCut=false;
+if((ph==='roll'||ph==='settle')&&S.impactX!=null){
+if(ph==='settle'&&S.pins.some(p=>p.st==='stand'&&p.wob>0.25))return ct1.apply(this,arguments);
+return {p:v3(S.impactX*0.25,4.7,55.0),t:v3(S.impactX*0.1,0.1,61.4),r:6,f:0.92};}
+if(ph==='roll'&&b&&!b.gone){const z=Math.min(b.z,53),k=Math.max(0,Math.min(1,(z-6)/42)),e=k*k*(3-2*k);
+return {p:v3(b.x*(0.35+0.3*e),3.0-2.15*e,z-(11.5-7.2*e)),t:v3(b.x*(0.2+0.4*e),0.22,Math.min(62,z+42-14*e)),r:7+6*e,f:1.4-0.38*e};}
+return ct1.apply(this,arguments);};
+const u1=update;update=function(dt){const was=S.impactX;u1.apply(this,arguments);
+if(!deckCut&&was==null&&S.impactX!=null&&(S.phase==='roll'||S.phase==='settle')&&!S.G){deckCut=true;try{const c=camTarget();camS.p=c.p;camS.t=c.t;camS.f=c.f;}catch(e){}}};
+// --- speed streaks at the screen edges while the chase cam runs, like a broadcast zoom blur
+const dpb=drawPinsAndBall;drawPinsAndBall=function(){dpb.apply(this,arguments);try{const b=S.ball;if(S.phase!=='roll'||!b||b.gone||S.impactX!=null||b.z<10)return;
+const sp=Math.hypot(b.vx||0,b.vz||0),k=Math.min(1,Math.max(0,(b.z-10)/25))*Math.min(1,sp/18);if(k<0.05)return;const vp=proj(v3(0,0.6,61));if(!vp)return;
+ctx.save();ctx.globalCompositeOperation='lighter';const R0=Math.hypot(W,H)*0.3,R1=Math.hypot(W,H)*0.8,n=34,t=S.clock*9;
+for(let i=0;i<n;i++){const a=i/n*Math.PI*2+((i*7919)%13)*0.02,ph=((t+i*0.37)%1),r0=R0+(R1-R0)*ph*0.6,r1=r0+(R1-R0)*(0.25+0.2*((i*31)%5)/5);
+const x0=vp.x+Math.cos(a)*r0,y0=vp.y+Math.sin(a)*r0,x1=vp.x+Math.cos(a)*r1,y1=vp.y+Math.sin(a)*r1;const g=ctx.createLinearGradient(x0,y0,x1,y1);
+g.addColorStop(0,'rgba(255,240,220,0)');g.addColorStop(0.5,`rgba(255,244,228,${0.5*k})`);g.addColorStop(1,'rgba(255,240,220,0)');ctx.strokeStyle=g;ctx.lineWidth=2+2.5*((i*13)%3);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();}
+ctx.restore();}catch(e){}};
 // --- call-outs: never stacked on top of each other, never over the lane number in the pin camera
 const pop1=pop;pop=function(text,col,size,y){const sz=size||24;if(y==null)y=H*0.5;
 if((S.phase==='settle'||S.phase==='result'||S.phase==='replay'||S.phase==='roll')&&y<H*0.43&&!/MPH/.test(text))y=H*0.44;
