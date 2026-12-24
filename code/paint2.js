@@ -5,10 +5,10 @@
 (function(){
   const SHEETS={near:'ace_p1',near2:'ace_p1b',serve:'ace_p1s',far:'ace_p2',far2:'ace_p2b'};
   const SPR={},KIT={};let ready=0;
-  const load=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='/api/art?n='+n+(/^ace_p1/.test(n)?'&w=2400':'')});
+  const load=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='/api/art?n='+n+(n==='ace_p1bfk'?'&v=2':'')});
   /* key out the backdrop (transparent or white/checker paper) and split the sheet into its figures, left to right */
   function figures(img,want){
-    const k0=Math.min(1,2400/img.naturalWidth),w=Math.round(img.naturalWidth*k0),h=Math.round(img.naturalHeight*k0),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);const unit=1280/img.naturalWidth/k0;
+    const k0=Math.min(1,1600/img.naturalWidth),w=Math.round(img.naturalWidth*k0),h=Math.round(img.naturalHeight*k0),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);const unit=1280/img.naturalWidth/k0;
     const d=g.getImageData(0,0,w,h),a=d.data,N=w*h,bg=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;
     const isBg=i=>{if(a[i*4+3]<28)return true;const r=a[i*4],gg=a[i*4+1],b=a[i*4+2],mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);return mn>214&&mx-mn<26};
     const push=i=>{if(!bg[i]&&isBg(i)){bg[i]=1;q[qt++]=i}};
@@ -46,30 +46,14 @@
     if(FARC[key]){use(FARC[key]);return Promise.resolve(true)}
     return load('ace_p2_'+key).then(i=>{if(!i)return false;try{const f=figures(i,4);if(f.length!==4)return false;const base=Math.max(...f.map(x=>x.base));f.forEach(x=>x.drop=base-x.base);
       const B=(farDef&&farDef.far)||SPR.far;if(B){const r=(B[0].h*B[0].u)/(f[0].h*f[0].u);f.forEach(x=>x.u*=r)}FARC[key]=f;use(f);return true}catch(e){console.warn('ace far',key,e);return false}})};
-  /* stadium light on every painted frame (done once per kit colour): a warm key from above-left, cooler shade toward the feet
-     (ambient occlusion near the ground) and a thin rim of light along the lit edge. At night the light comes from the
-     floodlights above, so the rim is cooler and runs along both sides. */
-  function lightFrame(c,g,w,h,night){try{
-    g.save();g.globalCompositeOperation='source-atop';
-    const v=g.createLinearGradient(0,0,0,h);
-    if(night){v.addColorStop(0,'rgba(225,236,255,.13)');v.addColorStop(.42,'rgba(225,236,255,0)');v.addColorStop(.78,'rgba(6,10,30,.08)');v.addColorStop(1,'rgba(6,10,30,.3)')}
-    else{v.addColorStop(0,'rgba(255,246,222,.12)');v.addColorStop(.45,'rgba(255,246,222,0)');v.addColorStop(.8,'rgba(10,16,40,.06)');v.addColorStop(1,'rgba(10,16,40,.24)')}
-    g.fillStyle=v;g.fillRect(0,0,w,h);
-    const hz=g.createLinearGradient(0,0,w,0);hz.addColorStop(0,night?'rgba(200,220,255,.05)':'rgba(255,240,210,.08)');hz.addColorStop(.55,'rgba(0,0,0,0)');hz.addColorStop(1,'rgba(8,12,34,.12)');g.fillStyle=hz;g.fillRect(0,0,w,h);
-    g.restore();
-    const d=Math.max(2,Math.round(w*.011)),rim=document.createElement('canvas');rim.width=w;rim.height=h;const r=rim.getContext('2d');
-    const band=(dx,dy,col,al)=>{r.clearRect(0,0,w,h);r.globalCompositeOperation='source-over';r.drawImage(c,0,0);r.globalCompositeOperation='destination-out';r.drawImage(c,dx,dy);
-      r.globalCompositeOperation='source-in';r.fillStyle=col;r.fillRect(0,0,w,h);g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=al;g.drawImage(rim,0,0);g.restore()};
-    if(night){band(d,d*.3,'rgb(190,215,255)',.3);band(-d,d*.3,'rgb(190,215,255)',.22)}else band(d,d*.45,'rgb(255,238,205)',.34);
-  }catch(e){}}
   /* recolor the lime-green kit into the player's kit, keeping the painted shading */
-  function kit(set,col){const night=!!(typeof TH!=='undefined'&&TH&&TH.night),key=col+(night?'n':'d');set.kits=set.kits||{};if(set.kits[key])return set.kits[key];
+  function kit(set,col){const key=col;set.kits=set.kits||{};if(set.kits[key])return set.kits[key];
     const n=parseInt(col.slice(1),16),kr=n>>16,kg=(n>>8)&255,kb=n&255;
     set.kits[key]=set.map(f=>{const c=document.createElement('canvas');c.width=f.w;c.height=f.h;const g=c.getContext('2d');g.drawImage(f.c,0,0);const id=g.getImageData(0,0,f.w,f.h),a=id.data;
       for(let i=0;i<a.length;i+=4){if(a[i+3]<8)continue;const r=a[i],gg=a[i+1],b=a[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mx<28||mx-mn<mx*.3)continue;
         let hh;if(mx===gg)hh=60*((b-r)/(mx-mn))+120;else if(mx===r)hh=60*(((gg-b)/(mx-mn))%6);else hh=60*((r-gg)/(mx-mn))+240;if(hh<0)hh+=360;if(hh<68||hh>160)continue;
         const L=(.3*r+.59*gg+.11*b)/170;a[i]=Math.min(255,kr*L+Math.max(0,L-1)*90);a[i+1]=Math.min(255,kg*L+Math.max(0,L-1)*90);a[i+2]=Math.min(255,kb*L+Math.max(0,L-1)*90)}
-      g.putImageData(id,0,0);lightFrame(c,g,f.w,f.h,night);return{c,w:f.w,h:f.h,ax:f.ax,drop:f.drop,u:f.u,src:f.c}});set.kits[key].col=col;return set.kits[key]}
+      g.putImageData(id,0,0);return{c,w:f.w,h:f.h,ax:f.ax,drop:f.drop,u:f.u,src:f.c}});set.kits[key].col=col;return set.kits[key]}
 
   /* LOCKER gear on the painted player: each pose is measured once (head, neck, feet from its outline) and the gear is painted
      onto that pose, so hats, chains, earrings, shades and shoes move with the player. The near player is seen from behind. */
@@ -170,9 +154,6 @@
   /* while the server is holding the ball the painted hand already shows it */
   const _db=drawBall;drawBall=function(){if(ready&&game.phase==='serveReady'&&SPR.serve)return;return _db.apply(this,arguments)};
   const draw2D=drawGuy;
-  // a small, soft dark copy of a frame's outline, used as the shadow it casts
-  function silOf(F){if(!F||!F.c)return null;if(F.sil)return F.sil;try{const w=Math.max(8,Math.round(F.w/4)),h=Math.max(8,Math.round(F.h/4)),c=document.createElement('canvas');c.width=w;c.height=h;
-    const g=c.getContext('2d');g.drawImage(F.c,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='rgb(8,12,30)';g.fillRect(0,0,w,h);F.sil=c;return c}catch(e){return null}}
   drawGuy=function(o,front,extra,pose){
     if(!ready)return draw2D(o,front,extra,pose);
     const now=performance.now()/1000,an=o.anP||(o.anP={t:now,cur:null,prev:null,fade:1,px:o.x,pz:o.z,lean:0,bz:ball.z,run:0,hop:0,side:1,flip:1,puffs:[],step:0}),dt=Math.min(.05,Math.max(0,now-an.t));an.t=now;
@@ -201,11 +182,7 @@
     an.puffs.forEach(q=>{const pp=P(q.x,q.z,0),k=q.t/.45,r=pp.s*GUY*(3+k*6);ctx.fillStyle=`rgba(235,230,215,${.28*(1-k)})`;ctx.beginPath();ctx.ellipse(pp.x,pp.y-r*.2,r,r*.38,0,0,7);ctx.fill()});
     ctx.save();ctx.translate(p.x,p.y);
     // contact shadow + long cast shadow (same light as the court); the shadow stretches with the lunge
-    {const sil=silOf(f),night=!!(typeof TH!=='undefined'&&TH&&TH.night);
-      if(sil){const ref0=SPR.near[0].h*SPR.near[0].u,s0=Hh/ref0,k=s0*(f.u||1),fl0=Math.abs(an.flip)<.15?(an.flip<0?-.15:.15):an.flip;
-        ctx.save();ctx.translate(lunge*.5,-an.hop*.3);ctx.transform(1,0,front?(night?-.04:-.3):(night?-.08:-.62),front?(night?.1:.14):(night?.2:.3),0,0);ctx.scale(fl0,1);ctx.globalAlpha*=night?.3:.34;
-        ctx.drawImage(sil,-f.ax*k,-f.h*k,f.w*k,f.h*k);ctx.restore()}
-      else{ctx.fillStyle='rgba(10,20,50,.2)';ctx.beginPath();ctx.ellipse(u*5.6+lunge*.5,-u*1.8,u*9.5,u*1.9,-.3,0,7);ctx.fill()}}
+    ctx.fillStyle='rgba(10,20,50,.2)';ctx.beginPath();ctx.ellipse(u*5.6+lunge*.5,-u*1.8,u*9.5,u*1.9,-.3,0,7);ctx.fill();
     const sg=ctx.createRadialGradient(0,0,1,0,0,u*4.6);sg.addColorStop(0,'rgba(10,15,40,.5)');sg.addColorStop(1,'rgba(10,15,40,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(lunge*.4,0,u*4.6*(1-an.hop/(u*6)),u*1.3,0,0,7);ctx.fill();
     if(o.dive)ctx.rotate(o.dive*o.diveDir*1.1);
     ctx.translate(lunge,-bob-an.hop);ctx.rotate(an.lean+turn);ctx.scale(1+sq,(1-sq)*br);

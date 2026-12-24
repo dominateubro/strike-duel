@@ -268,13 +268,12 @@ function setTheme(k){TH=THEMES[k]||THEMES.hard;buildBG()}
 let bgC,netC,crowdA,crowdB,standTop=0,standH=0,STAD=null;
 {const im=new Image();im.onload=()=>{STAD=im;if(W)buildBG()};im.src='/api/art?n=ace_stadium'}
 function resize(){
-  W=innerWidth;H=innerHeight;// full phone sharpness: up to 3x pixels while the screen stays under ~3.6M pixels (drops to 2x by itself if a phone can't keep up)
-  DPR=Math.max(1,Math.min(window.ACE_DPR_CAP||3,window.devicePixelRatio||1,Math.sqrt(3.6e6/Math.max(1,W*H))));
+  DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
   fxc.width=W*DPR;fxc.height=H*DPR;fctx.setTransform(DPR,0,0,DPR,0,0);
-  const CL=CAMMODE!=='tv';camZ=CL?(W>H?-9.6:-12):-21;// close cam: over-the-shoulder sideways, a little wider upright
-  f=Math.min((W>H?(CL?1.2:0.98):(CL?1.3:1.16))*W*(-camZ)/(2*DHW),(CL?2.4:1.9)*H);
-  const nearY=(W>H?(CL?1.0:0.875):(CL?0.76:0.905))*H,farY=(W>H?(CL?0.22:0.27):(CL?0.30:0.365))*H,dzN=-camZ,dzF=L-camZ;
+  const CL=CAMMODE!=='tv';camZ=CL?(W>H?-10.6:-12.6):-21;// close cam: over-the-shoulder sideways, a little wider upright
+  f=Math.min((W>H?(CL?1.05:0.98):(CL?1.2:1.16))*W*(-camZ)/(2*DHW),(CL?2.4:1.9)*H);
+  const nearY=(W>H?(CL?0.94:0.875):(CL?0.76:0.905))*H,farY=(W>H?(CL?0.22:0.27):(CL?0.30:0.365))*H,dzN=-camZ,dzF=L-camZ;
   camH=(nearY-farY)/(f*(1/dzN-1/dzF));hor=farY-f*camH/dzF;
   buildBG();
 }

@@ -32,26 +32,16 @@ window.ACE_HERO={get:()=>get()||{g:'m',t:1},isSet:()=>!!get(),set(h,back){const 
 const TT=[[[246,214,190],[176,122,96]],null,[[164,108,72],[74,42,26]],[[112,72,50],[36,22,15]]];
 let SHEETS={},USED=false;
 function sheetFor(n,orig){const h=window.ACE_HERO.get(),k=n+h.g+h.t;if(SHEETS[k])return SHEETS[k];
-  let src=h.g==='c'?orig.replace(/ace_(p1|p1b|p1s)\b/,'ace_p1c'):h.g==='f'?orig.replace(/ace_(p1|p1b|p1s)\b/,(m,a)=>({p1:'ace_p1fk',p1b:'ace_p1bfk',p1s:'ace_p1sf'})[a]):orig;
-  src=src.replace(/(n=ace_p1(?:bfk|fk|sf|c|b|s)?)(?=$|&)/,'$1&v='+(window.ACE_ARTV||3));// new art versions skip old cached copies
+  const src=h.g==='c'?orig.replace(/ace_(p1|p1b|p1s)\b/,'ace_p1c'):h.g==='f'?orig.replace(/ace_(p1|p1b|p1s)\b/,(m,a)=>({p1:'ace_p1fk',p1b:'ace_p1bfk',p1s:'ace_p1sf'})[a]):orig;
   SHEETS[k]=new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.__hero=1;
     im.onload=()=>{if(h.t===1||h.g==='c'){ok(src);return}
       try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
-        const d=g.getImageData(0,0,c.width,c.height),a=d.data,[lit,sh]=TT[h.t],W=c.width,Hh=c.height,N=W*Hh;
-        // how much each pixel is skin: soft edges in hue and saturation so the tone change has no hard borders (no blotches)
-        const sm=(v,a0,a1,b1,b0)=>v<=a0||v>=b0?0:v<a1?(v-a0)/(a1-a0):v>b1?(b0-v)/(b0-b1):1;
-        const km=new Float32Array(N);
-        for(let p=0,i=0;p<N;p++,i+=4){if(a[i+3]<8)continue;const r=a[i],gg=a[i+1],b=a[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
-          if(mx<40||mn>232||mx!==r)continue;const s=(mx-mn)/mx;let hue=60*(((gg-b)/(mx-mn||1))%6);if(hue<0)hue+=360;
-          let k=sm(hue,1,9,40,54)*sm(s,.08,.17,.66,.8)*sm(mx,40,62,300,301);
-          if(hue<15&&s>.5)k*=Math.max(0,1-(s-.5)/.08);// keep the red racket red
-          km[p]=k}
-        // soften the mask a little so neighbouring pixels move together
-        const kb=new Float32Array(N);for(let y=1;y<Hh-1;y++)for(let x=1;x<W-1;x++){const p=y*W+x;if(!km[p]&&!km[p-1]&&!km[p+1]&&!km[p-W]&&!km[p+W])continue;
-          kb[p]=(km[p]*4+km[p-1]+km[p+1]+km[p-W]+km[p+W])/8}
-        for(let p=0,i=0;p<N;p++,i+=4){const k=Math.min(km[p]?1:0,kb[p])*1||0;if(!k)continue;
-          const r=a[i],gg=a[i+1],b=a[i+2],lum=(.3*r+.59*gg+.11*b)/255,L=Math.min(1,Math.max(0,(lum-.14)/.7)),Lp=Math.pow(L,.85);
-          for(let j=0;j<3;j++){const t=sh[j]+(lit[j]-sh[j])*Lp;a[i+j]=a[i+j]*(1-k)+t*k}}
+        const d=g.getImageData(0,0,c.width,c.height),a=d.data,[lit,sh]=TT[h.t];
+        for(let i=0;i<a.length;i+=4){if(a[i+3]<8)continue;const r=a[i],gg=a[i+1],b=a[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+          if(mx<55||mn>226)continue;const s=(mx-mn)/mx;if(s<.14||s>.72)continue;if(mx!==r)continue;
+          let hue=60*(((gg-b)/(mx-mn))%6);if(hue<0)hue+=360;if(hue<8||hue>42)continue;if(hue<14&&s>.55)continue;// not the red racket
+          const L=Math.min(1,Math.max(0,(mx/255-.28)/.7)),k=Math.min(1,(s-.14)/.1)*Math.min(1,(.72-s)/.1);
+          for(let j=0;j<3;j++){const t=sh[j]+(lit[j]-sh[j])*Math.pow(L,.85);a[i+j]=a[i+j]*(1-k)+t*k}}
         g.putImageData(d,0,0);ok(c.toDataURL('image/webp',.92))}catch(e){ok(src)}};
     im.onerror=()=>ok(orig);set.call(im,src)});
   return SHEETS[k]}
