@@ -191,11 +191,11 @@
     if(swE<.22&&an.swK!=='serve'){const k=swE/.22,dir=an.side*(front?-1:1),cy=-Hh*.52,R=Hh*.42,a0=dir>0?-.35:Math.PI+.35,sweep=Math.PI*.95*dir;
       const aEnd=a0+sweep*Math.min(1,k*1.4),aSt=a0+sweep*Math.max(0,k*1.4-.55);ctx.save();ctx.scale(1,.55);ctx.lineCap='round';
       for(let l=0;l<3;l++){ctx.strokeStyle=`rgba(255,255,255,${(.5-l*.14)*(1-k)})`;ctx.lineWidth=u*(2.4-l*.7);ctx.beginPath();ctx.arc(0,cy/.55,R*(1-l*.04),dir>0?aSt:aEnd,dir>0?aEnd:aSt);ctx.stroke()}ctx.restore()}
-    const blit=(F,al,fl)=>{if(!F||al<=0)return;ctx.save();ctx.globalAlpha=al;ctx.scale(fl,1);const k=s*(F.u||1);ctx.drawImage(F.c,-F.ax*k,-F.h*k,F.w*k,F.h*k);ctx.restore()};
+    const blit=(F,al,fl)=>{if(!F||al<=0)return;ctx.save();ctx.globalAlpha*=al;ctx.scale(fl,1);const k=s*(F.u||1);ctx.drawImage(F.c,-F.ax*k,-F.h*k,F.w*k,F.h*k);ctx.restore()};
     // feet stay planted: every frame is drawn with its own feet on the ground line; flipping turns through a narrow width instead of popping
     const fl=Math.abs(an.flip)<.15?(an.flip<0?-.15:.15):an.flip;
     if(an.prev&&an.fade<1)blit(an.prev,(1-an.fade)*.55,an.prevFlip!=null?(Math.abs(an.prevFlip)<.15?.15*Math.sign(an.prevFlip||1):an.prevFlip):fl);
-    blit(f,1,fl);ctx.globalAlpha=1;
+    blit(f,1,fl);
     ctx.restore();
   };
 })();
