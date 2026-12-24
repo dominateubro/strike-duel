@@ -268,7 +268,8 @@ function setTheme(k){TH=THEMES[k]||THEMES.hard;buildBG()}
 let bgC,netC,crowdA,crowdB,standTop=0,standH=0,STAD=null;
 {const im=new Image();im.onload=()=>{STAD=im;if(W)buildBG()};im.src='/api/art?n=ace_stadium'}
 function resize(){
-  DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  W=innerWidth;H=innerHeight;// full phone sharpness: up to 3x pixels while the screen stays under ~3.6M pixels (drops to 2x by itself if a phone can't keep up)
+  DPR=Math.max(1,Math.min(window.ACE_DPR_CAP||3,window.devicePixelRatio||1,Math.sqrt(3.6e6/Math.max(1,W*H))));
   cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
   fxc.width=W*DPR;fxc.height=H*DPR;fctx.setTransform(DPR,0,0,DPR,0,0);
   const CL=CAMMODE!=='tv';camZ=CL?(W>H?-9.6:-12):-21;// close cam: over-the-shoulder sideways, a little wider upright

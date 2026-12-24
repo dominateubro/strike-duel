@@ -34,7 +34,7 @@ tick();
 /* see-through player when the ball is behind them */
 let ga=1;
 const BHk=typeof BH!=='undefined'?BH:1;
-function overlap(){if(!LV||!LV.on||!(game.phase==='incoming'||game.phase==='outgoing'||game.phase==='watch'))return false;if(!ball.vis)return false;
+function overlap(){if(window.ACE_REPLAY&&ACE_REPLAY.on)return false;if(!LV||!LV.on||!(game.phase==='incoming'||game.phase==='outgoing'||game.phase==='watch'))return false;if(!ball.vis)return false;
   const feet=P(player.x,player.z,0),head=P(player.x,player.z,1.95),half=Math.max(18,feet.s*.62);
   const x0=feet.x-half,x1=feet.x+half,y0=head.y-feet.s*.1,y1=feet.y;
   const pts=[P(ball.x,ball.z,ball.h*BHk),P(ball.x,ball.z,0)];
@@ -48,5 +48,5 @@ const g0=drawGuy;
 window.ACE_VIEW_GA=()=>ga;
 drawGuy=function(o){if(o!==player||ga>.99)return g0.apply(this,arguments);ctx.save();ctx.globalAlpha*=ga;try{return g0.apply(this,arguments)}finally{ctx.restore()}};
 const d0=draw;
-draw=function(rdt){const ov=overlap(),t=ov===true?.4:ov?ov:1;ga+=(t-ga)*Math.min(1,(rdt||.016)*(t<ga?14:6));return d0.apply(this,arguments)};
+draw=function(rdt){const ov=overlap(),t=ov===true?.5:ov?ov:1;ga+=(t-ga)*Math.min(1,(rdt||.016)*(t<ga?14:6));return d0.apply(this,arguments)};
 })();

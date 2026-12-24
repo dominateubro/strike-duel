@@ -159,7 +159,7 @@ function renderStats(){const e=document.getElementById('lvE');if(!e||!S)return;l
   try{const all=JSON.parse(localStorage.getItem('aceCareer')||'{}');all.m=(all.m||0)+1;all.aces=(all.aces||0)+S.aces[0];all.win=(all.win||0)+S.win[0];all.serve=Math.max(all.serve||0,S.serve);all.rally=Math.max(all.rally||0,S.rally);localStorage.setItem('aceCareer',JSON.stringify(all))}catch(e){}
   window.ACE_STATS=S}
 const lvE=document.getElementById('lvE');
-if(lvE)new MutationObserver(()=>{if(!lvE.classList.contains('hide'))renderStats()}).observe(lvE,{attributes:true,attributeFilter:['class']});
+if(lvE)new MutationObserver(()=>{if(!lvE.classList.contains('hide')){REP.stop();renderStats()}}).observe(lvE,{attributes:true,attributeFilter:['class']});
 // story matches skip that screen: keep the numbers for the story card
 window.ACE_STATS_NOW=()=>S;
 
